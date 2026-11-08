@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="t d"><title id="t">CollegeBot</title><desc id="d">A grounded question answering assistant for Thapar Institute of Engineering and Technology. It answers from its own documents with numbered citations and refuses when the answer is not there.</desc>
+<rect x="1" y="1" width="1198" height="358" rx="24" fill="#FBF8F1" stroke="#E7E0D0" stroke-width="2" />
+<text x="64" y="78" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="17" font-weight="600" fill="#0F766E" text-anchor="start" letter-spacing="2" >GROUNDED RAG ASSISTANT</text>
+<text x="64" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="700" fill="#1B2A2F" text-anchor="start" >CollegeBot</text>
+<text x="64" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#51606A" text-anchor="start" >Answers questions about Thapar only from its</text>
+<text x="64" y="251" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#51606A" text-anchor="start" >own documents, with citations. When the</text>
+<text x="64" y="282" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#51606A" text-anchor="start" >answer is not there, it says so.</text>
+<text x="64" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="18" font-weight="400" fill="#51606A" text-anchor="start" >FAISS + BM25 · Groq Llama 3.1 · Streamlit</text>
+<rect x="690" y="40" width="450" height="280" rx="18" fill="#FFFFFF" stroke="#E7E0D0" stroke-width="2" />
+<rect x="718" y="64" width="322" height="36" rx="18" fill="#EEF6F5" />
+<text x="736" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#1B2A2F" text-anchor="start" >What is the B.Tech tuition fee?</text>
+<rect x="718" y="112" width="396" height="74" rx="14" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" />
+<text x="738" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#1B2A2F" text-anchor="start" >Answer drawn from the fee document.</text>
+<text x="738" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="400" fill="#51606A" text-anchor="start" >Sources</text>
+<rect x="812" y="154" width="34" height="26" rx="13" fill="#0F766E" />
+<text x="829" y="173" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle" >1</text>
+<rect x="854" y="154" width="34" height="26" rx="13" fill="#0F766E" />
+<text x="871" y="173" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle" >2</text>
+<rect x="718" y="206" width="322" height="36" rx="18" fill="#FBF1E6" />
+<text x="736" y="230" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#1B2A2F" text-anchor="start" >Who won the cricket world cup?</text>
+<rect x="718" y="254" width="396" height="46" rx="14" fill="#FFF7ED" stroke="#B45309" stroke-width="2" />
+<text x="738" y="284" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="600" fill="#B45309" text-anchor="start" >Not in the knowledge base.</text>
+</svg>

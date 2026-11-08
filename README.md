@@ -1,11 +1,12 @@
-# CollegeBot
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="CollegeBot: a grounded question answering assistant that answers questions about Thapar Institute only from its own documents, with numbered citations, and refuses when the answer is not there.">
+</p>
+
+<p align="center">
+  <a href="#quick-start"><b>Quick start</b></a> &nbsp;·&nbsp; <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp; <a href="#evaluation"><b>Evaluation</b></a> &nbsp;·&nbsp; <a href="#known-limitations"><b>Limitations</b></a>
+</p>
 
 ![CI](https://github.com/Techy-A/collegebot-rag/actions/workflows/ci.yml/badge.svg)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
-![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
-![FAISS](https://img.shields.io/badge/FAISS%20%2B%20BM25-2c5364?style=flat-square)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
-![Groq](https://img.shields.io/badge/Groq%20Llama%203.1-2c9fbf?style=flat-square)
 ![Tests](https://img.shields.io/badge/tests-64%20offline-2ea44f?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)
 
