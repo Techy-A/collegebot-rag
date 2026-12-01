@@ -7,7 +7,7 @@
 </p>
 
 ![CI](https://github.com/Techy-A/collegebot-rag/actions/workflows/ci.yml/badge.svg)
-![Tests](https://img.shields.io/badge/tests-64%20offline-2ea44f?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-82%20offline-2ea44f?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)
 
 **A grounded question-answering assistant for Thapar Institute of Engineering and Technology.** It answers questions about admissions, fees, hostels, courses, scholarships, placements and campus policy **only** from a corpus of source documents, cites the document, page and year it used, and **declines when the answer is not there**.
@@ -25,10 +25,11 @@ It runs entirely on free infrastructure: FAISS and BM25 for search, Hugging Face
 | **Corpus** | 2,185 chunks from 24 documents: 16 institutional PDFs and 8 researched reference documents |
 | **Retrieval** | Hybrid dense + BM25 search fused with Reciprocal Rank Fusion, top 8 passages |
 | **Retrieval quality** | The key fact reaches the model's context for **88.6%** of answerable questions, up from 77.1% with dense search alone |
-| **Answering** | Groq `llama-3.1-8b-instant`, streamed, with numbered citation cards |
+| **Answering** | Groq `llama-3.1-8b-instant`, streamed, with the source documents and pages under every answer |
+| **Interface** | Topic cards, related follow-up questions, helpful / not helpful feedback, conversation export, a browsable list of the indexed documents |
 | **Refusals** | Out-of-corpus questions get a distinct "not in the knowledge base" notice, never a guess |
 | **Evaluation** | 39-question gold set over the real corpus: refusal accuracy **0.87 to 0.97**, fact recall **0.74 to 0.77** (targets 0.95 and 0.85, not yet met) |
-| **Engineering** | 64 offline tests, ruff lint and format, GitHub Actions CI on every push |
+| **Engineering** | 82 offline tests, ruff lint and format, GitHub Actions CI on every push |
 | **Fine-tuning** | QLoRA pipeline for Phi-3-mini and Mistral-7B, built and tested; the training run itself is still to be executed |
 
 ## What makes it different
@@ -36,19 +37,20 @@ It runs entirely on free infrastructure: FAISS and BM25 for search, Hugging Face
 - **It never claims something it did not do.** The status pill reflects a real health check, the model chip names the model that actually answered, refusals look like refusals, and heuristic scores are labelled as heuristics.
 - **Retrieval was chosen by measurement.** Nine configurations were compared on the same questions. Hybrid search tied the best cross-encoder reranker at zero added latency, and adding the reranker on top made it worse.
 - **Evaluation is reported honestly.** The harness is committed, its results are committed, and the README states plainly that neither target is met yet, including the run-to-run noise that makes some improvements unprovable.
+- **The interface only suggests what was measured.** Every starter and follow-up question comes from the evaluation gold set, and the document counts on screen are read from the index manifest.
 - **Sessions are isolated.** Only stateless objects (the embedding model and the indexes) are shared between visitors; conversations live in each visitor's own session.
 
 ---
 
 ## Quick start
 
-You need Python 3.9 or newer (3.11 recommended) and a free [Groq API key](https://console.groq.com/keys) (no credit card).
+You need Python 3.10 to 3.12 (3.12 recommended) and a free [Groq API key](https://console.groq.com/keys) (no credit card).
 
 ```bash
 git clone https://github.com/Techy-A/collegebot-rag.git
 cd collegebot-rag
 python3 -m venv venv && source venv/bin/activate      # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt                   # app only: requirements.txt
 cp .env.example .env                                  # then set GROQ_API_KEY in .env
 python ingest.py                                      # builds faiss_store/ in about a minute
 streamlit run app.py                                  # opens http://localhost:8501
@@ -68,7 +70,7 @@ Then ask something it should refuse, such as *"What is the B.Tech fee at IIT Del
 <summary><b>Other commands</b></summary>
 
 ```bash
-pytest tests/ -q                                  # 64 tests, no API key or index needed
+pytest tests/ -q                                  # 82 tests, no API key or index needed
 python evaluation/ragas_eval.py                   # grounding checks on the real corpus
 python evaluation/ragas_eval.py --ragas --limit 8 # adds LLM-judged RAGAS on a subset
 python evaluation/ragas_eval.py --multi-turn      # follow-up conversation scenarios
@@ -337,14 +339,20 @@ Everything is optional except `GROQ_API_KEY`. Set values in `.env` or in Streaml
 
 ## Deploying to Streamlit Community Cloud
 
-1. Commit `faiss_store/`. The index has to ship, because there is no GPU to rebuild it.
-2. Point a new Streamlit Cloud app at `app.py`.
-3. Under **Secrets**, add:
+The repository is deploy-ready as committed: `faiss_store/` ships with it (there is no GPU to rebuild it on), and `requirements.txt` holds only what the running app needs, so the build skips the PDF and evaluation tooling.
+
+1. Get a free Groq key at [console.groq.com/keys](https://console.groq.com/keys).
+2. At [share.streamlit.io](https://share.streamlit.io), choose **Create app**, then **Deploy a public app from GitHub**, and set:
+   - Repository `Techy-A/collegebot-rag`, branch `main`, main file `app.py`
+   - **Advanced settings**, Python version **3.12** (numpy 1.26 and faiss-cpu 1.8 have no wheels for newer versions)
+3. Under **Advanced settings**, **Secrets**, paste:
    ```toml
    GROQ_API_KEY = "gsk_your_key"
-   FAISS_PATH   = "./faiss_store"
    ```
-4. Free apps sleep after inactivity, so a cold link shows a wake-up screen first.
+   The app copies root-level secrets into the environment at startup, so `rag.py` and `llm_factory.py` stay free of Streamlit and read them like any other setting.
+4. Deploy. The first build takes several minutes (PyTorch is large). After that, a visit following a quiet spell shows a short wake-up screen and then a loading message while the index warms up.
+
+If the key is ever revoked, the app says so in plain words on the next question instead of showing a raw 401.
 
 Never commit `.env` or `.streamlit/secrets.toml`.
 
@@ -359,11 +367,12 @@ Never commit `.env` or `.streamlit/secrets.toml`.
 
 | File | Lines | Role |
 |---|---:|---|
-| `app.py` | 414 | Streamlit UI **only** - layout, chat rendering, citation cards, refusal/error states. No retrieval logic. |
-| `rag.py` | 379 | The pipeline: corpus loading, hybrid retrieval, RRF, prompt assembly, streaming, rate-limit retry, logging. Importable without Streamlit. |
+| `app.py` | 632 | Streamlit UI **only** - layout, chat rendering, source chips, feedback, follow-ups, refusal/error states. No retrieval logic. |
+| `ui_helpers.py` | 434 | Pure interface logic: topics and follow-up questions, source grouping, document display names, knowledge-base summary, transcript export. Unit-tested. |
+| `rag.py` | 390 | The pipeline: corpus loading, hybrid retrieval, RRF, prompt assembly, streaming, rate-limit retry, logging. Importable without Streamlit. |
 | `prompts.py` | 51 | The grounding prompt and refusal text. Single source of truth for app **and** evaluation, so they cannot drift. |
 | `llm_factory.py` | 158 | Backend selection with the honesty contract - only serves what is actually configured. |
-| `assets/style.css` | 551 | The premium black theme. |
+| `assets/style.css` | 718 | The premium black theme. |
 
 #### Data pipeline
 
@@ -397,10 +406,11 @@ Never commit `.env` or `.streamlit/secrets.toml`.
 | `tests/test_rag.py` | 352 | Retrieval, RRF, citations, prompt assembly, streaming, rate-limit retry. |
 | `tests/test_factory_and_ingest.py` | 161 | The honesty contract, year tagging, digest dedup, heuristic scorer. |
 | `tests/test_dataset_generation.py` | 63 | The Q&A parser, including the multi-line truncation regression. |
+| `tests/test_ui_helpers.py` | 205 | Starter questions exist in the gold set, follow-up selection, source grouping, display names, export, API-key error detection. |
 | `.github/workflows/ci.yml` | - | ruff lint + format check + pytest on every push. |
 | `pyproject.toml` | - | ruff and pytest configuration. |
 
-All 64 tests run offline: no API key, no index, no network.
+All 82 tests run offline: no API key, no index, no network.
 
 #### Documentation
 

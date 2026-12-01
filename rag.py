@@ -288,6 +288,17 @@ def _is_rate_limit(err: Exception) -> bool:
     return "429" in text or "rate limit" in text or "too many requests" in text
 
 
+def is_auth_error(err: Exception) -> bool:
+    """True when the provider rejected the API key itself (HTTP 401)."""
+    text = f"{type(err).__name__} {err}".lower()
+    return (
+        "authenticationerror" in text
+        or "invalid api key" in text
+        or "invalid_api_key" in text
+        or "error code: 401" in text
+    )
+
+
 # Groq's 429 body states how long to wait, e.g.
 #   "Rate limit reached ... Please try again in 21.9s"
 _RETRY_AFTER_RE = re.compile(r"try again in ([0-9.]+)\s*s", re.IGNORECASE)
