@@ -606,6 +606,14 @@ def render_map_view() -> None:
             "bordercolor": "rgba(255,255,255,0.18)",
             "font": {"color": "#f5f5f7", "size": 12},
         },
+        # The map's own toolbar in the app's colours: a dark panel, muted
+        # icons that turn blue on hover.
+        modebar={
+            "orientation": "v",
+            "bgcolor": "rgba(14,14,18,0.88)",
+            "color": "#A8A8B3",
+            "activecolor": "#3987E5",
+        },
     )
     st.plotly_chart(
         fig,
@@ -613,7 +621,10 @@ def render_map_view() -> None:
         config={
             "scrollZoom": True,
             "displaylogo": False,
-            "modeBarButtonsToRemove": ["select2d", "lasso2d"],
+            # Always visible, so zooming is discoverable; only the three
+            # controls a map needs (drag already pans).
+            "displayModeBar": True,
+            "modeBarButtonsToRemove": ["select2d", "lasso2d", "pan2d", "toImage"],
         },
     )
     st.markdown(
