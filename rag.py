@@ -339,7 +339,7 @@ def stream_answer(
     failure is raised to the caller instead.
 
     The waits are sized to the limit that actually binds here.  Groq's free tier
-    caps TOKENS PER MINUTE (6,000) rather than requests per day (14,400), and
+    caps TOKENS PER MINUTE (8,000 in December 2026) as well as requests per day, and
     that window refills over as much as 60 seconds.  A 2s/4s backoff therefore
     gave up after six seconds and showed the user a rate-limit error while the
     budget was still refilling.  The provider states how long to wait in its 429

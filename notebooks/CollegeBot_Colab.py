@@ -182,7 +182,7 @@ TEXT:
 Generate {n} pairs:"""
     try:
         resp = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model="qwen/qwen3.8-27b",
             messages=[{"role":"user","content":prompt}],
             temperature=0.7, max_tokens=400,
         )
@@ -515,7 +515,7 @@ PROMPT = PromptTemplate(
 )
 llm   = ChatGroq(
     groq_api_key=os.environ["GROQ_API_KEY"],
-    model_name="llama-3.1-8b-instant",
+    model_name="qwen/qwen3.8-27b",
     temperature=0.05,
     timeout=120,
     max_retries=3,
@@ -545,7 +545,7 @@ for q, gt in EVAL_QA:
 judge_llm = LangchainLLMWrapper(
     ChatGroq(
         groq_api_key=os.environ["GROQ_API_KEY"],
-        model_name="llama-3.1-8b-instant",
+        model_name="openai/gpt-oss-120b",
         temperature=0.0,
         timeout=120,
         max_retries=3,

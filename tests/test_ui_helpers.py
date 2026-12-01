@@ -4,6 +4,7 @@ Offline: no API key, no index, no Streamlit.
 """
 
 import datetime as dt
+import json
 import sys
 from pathlib import Path
 
@@ -13,10 +14,40 @@ import rag  # noqa: E402
 import ui_helpers as ui  # noqa: E402
 from evaluation.gold_set import GOLD as GOLD_SET  # noqa: E402
 
+ROOT = Path(__file__).parent.parent
+
+
+def _passed(record: dict) -> bool:
+    """The evaluation's own pass rule: answered, and every key figure present."""
+    if record.get("error") or record.get("refused"):
+        return False
+    low = record.get("answer", "").lower()
+    return all(t.lower() in low for t in record.get("must_include", []))
+
 
 # ------------------------------------------------------------------
 # Topics and follow-ups
 # ------------------------------------------------------------------
+def test_every_suggested_question_passed_the_committed_evaluation():
+    # The interface must not invite a question the shipped model gets wrong.
+    # If a re-run of evaluation/ragas_eval.py changes which questions pass,
+    # this fails until TOPICS is brought back in line with the results.
+    results = json.loads((ROOT / "evaluation" / "eval_results.json").read_text(encoding="utf-8"))
+    by_question = {r["question"]: r for r in results["results"]}
+    failing = [
+        q
+        for t in ui.TOPICS
+        for q in t.questions
+        if not _passed(by_question.get(q, {"error": "missing"}))
+    ]
+    assert not failing, f"suggested but not passing in eval_results.json: {failing}"
+
+
+def test_every_topic_card_has_two_questions():
+    for topic in ui.TOPICS:
+        assert len(topic.questions) >= 2, topic.key
+
+
 def test_every_starter_question_is_in_the_gold_set():
     # A suggestion the UI offers must be one the system was measured on.
     gold = {item["question"] for item in GOLD_SET}

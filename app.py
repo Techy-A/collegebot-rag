@@ -445,9 +445,9 @@ def error_record(exc: Exception) -> dict:
         return {
             "label": "Too many questions per minute",
             "content": (
-                f"The free Groq tier allows 6,000 tokens per minute and this "
-                f"deployment just used them up. Try again in {when} — "
-                "nothing is broken and no daily quota has been spent."
+                "The free Groq tier caps how many tokens this deployment can use "
+                f"per minute, and recent questions used them up. Try again in {when} "
+                "— nothing is broken."
             ),
         }
     if rag.is_auth_error(exc):

@@ -7,9 +7,10 @@ offline alongside the rest of the suite (tests/test_ui_helpers.py).
 What lives here:
 
 *   TOPICS -- the six areas the corpus covers, each with starter questions.
-    Every starter question is taken from the evaluation gold set
-    (evaluation/gold_set.py), so a suggestion the interface offers is one the
-    system has actually been measured on, not a guess at what might work.
+    Every starter question is a gold-set question (evaluation/gold_set.py)
+    that the shipped model answered correctly in the committed evaluation
+    (evaluation/eval_results.json).  tests/test_ui_helpers.py enforces this,
+    so the interface never invites a question the system is known to miss.
 *   follow_ups() -- related questions to offer after an answer.  Chosen by
     keyword match, deliberately without an LLM call: on the free Groq tier the
     binding limit is tokens per minute, and spending it on suggestions would
@@ -66,7 +67,6 @@ TOPICS: List[Topic] = [
         ),
         questions=(
             "What are the eligibility criteria for B.Tech admission at Thapar?",
-            "How does Thapar admit B.Tech students?",
             "What is the relaxed eligibility percentage for SC/ST candidates?",
             "What is the admission helpline number for Thapar Institute?",
             "How is admission to the Integrated Engineering Programme decided?",
@@ -147,11 +147,9 @@ TOPICS: List[Topic] = [
             "degree",
         ),
         questions=(
-            "Which B.Tech branches does Thapar Institute offer?",
             "How long is the B.Tech programme at Thapar?",
             "Does Thapar offer M.Sc programmes and in which subjects?",
             "Where are the MBA programmes at Thapar taught?",
-            "How is Thapar Institute's academic structure organised?",
         ),
     ),
     Topic(
@@ -173,14 +171,13 @@ TOPICS: List[Topic] = [
         ),
         questions=(
             "What was the average placement package at Thapar in 2025?",
-            "Which companies recruit from Thapar Institute?",
             "What is the highest placement package recorded at Thapar?",
         ),
     ),
     Topic(
         key="life",
-        title="Rankings and student life",
-        blurb="NAAC and NIRF, research, societies and contacts",
+        title="About Thapar",
+        blurb="History, research, startups and campus life",
         keywords=(
             "naac",
             "nirf",
@@ -202,12 +199,12 @@ TOPICS: List[Topic] = [
             "located",
         ),
         questions=(
-            "What NAAC grade does Thapar Institute hold?",
-            "Which student societies can I join at Thapar?",
-            "What is Thapar Institute's NIRF ranking in the engineering category?",
+            "In which year was Thapar Institute established?",
             "What is Saturnalia at Thapar Institute?",
             "What incubation support does Thapar offer to startups?",
-            "In which year was Thapar Institute established?",
+            "How many patents does Thapar Institute hold?",
+            "Which international universities does Thapar collaborate with?",
+            "How large is the Thapar Institute campus?",
         ),
     ),
 ]

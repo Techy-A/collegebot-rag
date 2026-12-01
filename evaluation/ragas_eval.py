@@ -66,10 +66,11 @@ TARGETS = {
 }
 
 # The judge should be at least as capable as the system under test.  Using the
-# same 8B model to grade its own output invites self-preference bias, and claim
+# serving model to grade its own output invites self-preference bias, and claim
 # decomposition is exactly what small models are weakest at.  Evaluation is
-# offline, so it can afford a slower, stronger model.
-JUDGE_MODEL = os.getenv("JUDGE_MODEL", "llama-3.3-70b-versatile")
+# offline, so it can afford a slower, stronger model.  (The previous default,
+# llama-3.3-70b-versatile, has been retired by Groq.)
+JUDGE_MODEL = os.getenv("JUDGE_MODEL", "openai/gpt-oss-120b")
 
 
 # ------------------------------------------------------------------
@@ -325,6 +326,9 @@ def save(records: list, grounding: dict, ragas: dict) -> None:
             "hybrid_bm25": rag.USE_HYBRID,
             "reranker": rag.USE_RERANKER,
         },
+        # Which model produced the answers: without this a results file cannot
+        # be tied to a serving model once that model is swapped or retired.
+        "model": GROQ_CHOICE,
         "judge_model": JUDGE_MODEL if ragas else None,
         "grounding": dict(grounding),
         "ragas": ragas,

@@ -20,7 +20,8 @@ UI cannot present a model it will not use.  There is no silent fallback.
 
 Backends
 --------
-    groq/llama-3.1-8b-instant   Groq Cloud API.  Requires GROQ_API_KEY.
+    groq/<GROQ_MODEL>           Groq Cloud API.  Requires GROQ_API_KEY.
+                                Default qwen/qwen3.8-27b; override with GROQ_MODEL.
     phi3-mini-finetuned         Requires PHI3_ENDPOINT_URL + HF_TOKEN.
     mistral-7b-finetuned        Requires MISTRAL_ENDPOINT_URL + HF_TOKEN.
 
@@ -36,14 +37,31 @@ from typing import List
 
 from dotenv import load_dotenv
 
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+# Groq retired llama-3.1-8b-instant, the model this project was first measured
+# on.  qwen3.8-27b was chosen from the models the free tier offered in December
+# 2026 (all with the same 1,000 requests/day and 8,000 tokens/minute limits) for
+# the most complete grounded answers and the lowest first-token latency.
+DEFAULT_GROQ_MODEL = "qwen/qwen3.8-27b"
+GROQ_MODEL = os.getenv("GROQ_MODEL", "").strip() or DEFAULT_GROQ_MODEL
 
 GROQ_CHOICE = f"groq/{GROQ_MODEL}"
 PHI3_CHOICE = "phi3-mini-finetuned"
 MISTRAL_CHOICE = "mistral-7b-finetuned"
 
+_GROQ_NAMES = {
+    "qwen/qwen3.8-27b": "Qwen3.8-27B",
+    "openai/gpt-oss-120b": "GPT-OSS-120B",
+    "openai/gpt-oss-20b": "GPT-OSS-20B",
+}
+
+
+def groq_label(model: str) -> str:
+    """The chip text for a Groq model: always names the model actually served."""
+    return f"Groq / {_GROQ_NAMES.get(model, model.split('/')[-1])}"
+
+
 LABELS = {
-    GROQ_CHOICE: "Groq / Llama-3.1-8B",
+    GROQ_CHOICE: groq_label(GROQ_MODEL),
     PHI3_CHOICE: "Phi-3-mini (fine-tuned)",
     MISTRAL_CHOICE: "Mistral-7B (fine-tuned)",
 }
@@ -107,9 +125,9 @@ def _require(var: str, choice: str) -> str:
 # -----------------------------------------------------------------------
 # Groq Cloud
 # -----------------------------------------------------------------------
-# Groq's LPU inference runs Llama-3.1-8B at roughly 500 tokens/s.  The free
-# tier allows 14,400 requests/day with a 30 requests/minute ceiling, which is
-# the binding constraint for this app -- not model speed.
+# Groq's LPU inference returns the first token in well under a second.  The
+# free tier's limits (1,000 requests/day and 8,000 tokens/minute per model in
+# December 2026) are the binding constraint for this app -- not model speed.
 # -----------------------------------------------------------------------
 def _build_groq(temperature: float, streaming: bool = True):
     from langchain_groq import ChatGroq
@@ -126,7 +144,7 @@ def _build_groq(temperature: float, streaming: bool = True):
         groq_api_key=api_key,
         model_name=GROQ_MODEL,
         temperature=temperature,
-        # Output tokens count against the same 6,000 tokens/minute budget as the
+        # Output tokens count against the same tokens/minute budget as the
         # prompt.  Observed answers run 150-250 tokens, so 700 leaves headroom
         # for long lists without spending the minute's budget on one reply.
         max_tokens=700,

@@ -7,7 +7,7 @@
 </p>
 
 ![CI](https://github.com/Techy-A/collegebot-rag/actions/workflows/ci.yml/badge.svg)
-![Tests](https://img.shields.io/badge/tests-82%20offline-2ea44f?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-84%20offline-2ea44f?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)
 
 **A grounded question-answering assistant for Thapar Institute of Engineering and Technology.** It answers questions about admissions, fees, hostels, courses, scholarships, placements and campus policy **only** from a corpus of source documents, cites the document, page and year it used, and **declines when the answer is not there**.
@@ -25,11 +25,11 @@ It runs entirely on free infrastructure: FAISS and BM25 for search, Hugging Face
 | **Corpus** | 2,185 chunks from 24 documents: 16 institutional PDFs and 8 researched reference documents |
 | **Retrieval** | Hybrid dense + BM25 search fused with Reciprocal Rank Fusion, top 8 passages |
 | **Retrieval quality** | The key fact reaches the model's context for **88.6%** of answerable questions, up from 77.1% with dense search alone |
-| **Answering** | Groq `llama-3.1-8b-instant`, streamed, with the source documents and pages under every answer |
+| **Answering** | Groq `qwen/qwen3.8-27b`, streamed, with the source documents and pages under every answer |
 | **Interface** | Topic cards, related follow-up questions, helpful / not helpful feedback, conversation export, a browsable list of the indexed documents |
 | **Refusals** | Out-of-corpus questions get a distinct "not in the knowledge base" notice, never a guess |
 | **Evaluation** | 39-question gold set over the real corpus: refusal accuracy **0.87 to 0.97**, fact recall **0.74 to 0.77** (targets 0.95 and 0.85, not yet met) |
-| **Engineering** | 82 offline tests, ruff lint and format, GitHub Actions CI on every push |
+| **Engineering** | 84 offline tests, ruff lint and format, GitHub Actions CI on every push |
 | **Fine-tuning** | QLoRA pipeline for Phi-3-mini and Mistral-7B, built and tested; the training run itself is still to be executed |
 
 ## What makes it different
@@ -37,7 +37,7 @@ It runs entirely on free infrastructure: FAISS and BM25 for search, Hugging Face
 - **It never claims something it did not do.** The status pill reflects a real health check, the model chip names the model that actually answered, refusals look like refusals, and heuristic scores are labelled as heuristics.
 - **Retrieval was chosen by measurement.** Nine configurations were compared on the same questions. Hybrid search tied the best cross-encoder reranker at zero added latency, and adding the reranker on top made it worse.
 - **Evaluation is reported honestly.** The harness is committed, its results are committed, and the README states plainly that neither target is met yet, including the run-to-run noise that makes some improvements unprovable.
-- **The interface only suggests what was measured.** Every starter and follow-up question comes from the evaluation gold set, and the document counts on screen are read from the index manifest.
+- **The interface only suggests what works.** Every starter and follow-up question is one the shipped model answered correctly in the committed evaluation, and a test fails if that ever stops being true. Document counts on screen are read from the index manifest.
 - **Sessions are isolated.** Only stateless objects (the embedding model and the indexes) are shared between visitors; conversations live in each visitor's own session.
 
 ---
@@ -70,7 +70,7 @@ Then ask something it should refuse, such as *"What is the B.Tech fee at IIT Del
 <summary><b>Other commands</b></summary>
 
 ```bash
-pytest tests/ -q                                  # 82 tests, no API key or index needed
+pytest tests/ -q                                  # 84 tests, no API key or index needed
 python evaluation/ragas_eval.py                   # grounding checks on the real corpus
 python evaluation/ragas_eval.py --ragas --limit 8 # adds LLM-judged RAGAS on a subset
 python evaluation/ragas_eval.py --multi-turn      # follow-up conversation scenarios
@@ -86,8 +86,10 @@ ruff check . && ruff format --check .             # lint
 | Symptom | Cause and fix |
 |:--|:--|
 | `No FAISS store found at './faiss_store'` | Run `python ingest.py` |
-| Sidebar shows **Unavailable**, "No LLM backend configured" | `GROQ_API_KEY` is missing from `.env` |
-| *"Too many questions per minute"* notice | Groq's free tier allows 6,000 tokens per minute. It refills in under a minute; nothing is broken |
+| Sidebar shows **Unavailable**, "No model configured" | `GROQ_API_KEY` is missing from `.env` (or from Secrets on Streamlit Cloud) |
+| "API key rejected" notice | The key is invalid or revoked. Create a new one at console.groq.com/keys |
+| "model ... does not exist" | Groq retired the model. Set `GROQ_MODEL` to one listed at console.groq.com/docs/models |
+| *"Too many questions per minute"* notice | Groq's free tier caps tokens per minute (8,000 per model in December 2026). It refills in under a minute; nothing is broken |
 | First answer is slow | The embedding model and index load once per session |
 | `Port 8501 is already in use` | `pkill -f "streamlit run app.py"`, then start again |
 | Fine-tuned models missing from the dropdown | Correct behaviour: they only appear when an endpoint is configured. See [Fine-tuning](#fine-tuning-qlora) |
@@ -115,7 +117,7 @@ flowchart TB
         DS --> RRF["Reciprocal Rank Fusion<br/>top 8 passages"]
         SS --> RRF
         RRF --> P["Grounded prompt<br/>passages + source + page + year<br/>+ conversation history"]
-        P --> G["Groq llama-3.1-8b-instant<br/>temperature 0.05, streamed"]
+        P --> G["Groq qwen3.8-27b<br/>temperature 0.05, streamed"]
         G --> REF{"Refusal?"}
         REF -- yes --> A1["Amber notice:<br/>not in the knowledge base"]
         REF -- no --> A2["Streamed answer<br/>+ numbered citation cards"]
@@ -160,7 +162,7 @@ Keyword search earns its place because this corpus is full of proper nouns, exac
 - **Refusal accuracy:** did it decline exactly when it should have? A false refusal on an in-corpus question counts as a failure and is reported by name.
 - **Fact recall:** do the answers contain the key figures from the source document?
 
-**Layer 2: RAGAS** (opt-in with `--ragas`). Faithfulness, answer relevance and context precision, judged by `llama-3.3-70b-versatile`. The judge is a stronger model than the one being tested, because a model grading its own output tends to favour it. Correct refusals are excluded from RAGAS averages, since an honest "I don't know" scores near zero on faithfulness and would hide real generation quality.
+**Layer 2: RAGAS** (opt-in with `--ragas`). Faithfulness, answer relevance and context precision, judged by `openai/gpt-oss-120b`. The judge is a stronger model than the one being tested, because a model grading its own output tends to favour it. Correct refusals are excluded from RAGAS averages, since an honest "I don't know" scores near zero on faithfulness and would hide real generation quality.
 
 | Round | Change | Refusal accuracy (target 0.95) | Fact recall (target 0.85) |
 |:--|:--|:--|:--|
@@ -168,9 +170,12 @@ Keyword search earns its place because this corpus is full of proper nouns, exac
 | 2 | + hybrid dense and BM25 retrieval | 0.974 | 0.714 |
 | 3 | + source year in context, exact-figure prompt rules | 0.974 | 0.771 |
 | 4 | + archived the stale 2018 and annual-report PDFs | 0.872 | 0.714 |
-| 5 | **Reverted to the round 3 setup (what ships)** | **0.872** | **0.743** |
+| 5 | Reverted to the round 3 setup | 0.872 | 0.743 |
+| 6 | **Groq retired `llama-3.1-8b-instant`; same setup on `qwen/qwen3.8-27b`, temperature 0.0 (what ships)** | **0.872** | **0.743** |
 
 **How to read this table.** Rounds 3 and 5 ran the same setup and scored 0.974 and 0.872 on refusal accuracy, so run-to-run noise at temperature 0.05 is about 0.10. That is larger than some of the improvements being measured. The hybrid-retrieval gain is real, because the deterministic retrieval test above confirms it (77.1% to 88.6%). The prompt change in round 3 is within the noise. The harness now runs at temperature 0.0, so future comparisons are reproducible.
+
+**Round 6, the model swap.** The serving model had to change when Groq retired Llama 3.1 8B, so the gold set was re-run on the replacement before shipping it. Scores held exactly. The new model never answered an out-of-scope question (zero missed refusals); all five refusal errors are false refusals where retrieval did not surface the passage, which is a retrieval problem the model swap could not fix.
 
 **What still fails, and why.** The remaining misses share one cause: large, older documents sometimes outrank current ones. Asked for the NAAC grade, the model can quote "A" from a 2018 self-study report instead of today's A++. The next measured change is per-document authority weighting at retrieval time. The full analysis is in [SUMMARY_REPORT.md](SUMMARY_REPORT.md).
 
@@ -327,8 +332,8 @@ Everything is optional except `GROQ_API_KEY`. Set values in `.env` or in Streaml
 |:--|:--|:--|
 | `GROQ_API_KEY` | none | **Required.** Free at console.groq.com |
 | `FAISS_PATH` | `./faiss_store` | Index location |
-| `GROQ_MODEL` | `llama-3.1-8b-instant` | Serving model |
-| `JUDGE_MODEL` | `llama-3.3-70b-versatile` | RAGAS judge |
+| `GROQ_MODEL` | `qwen/qwen3.8-27b` | Serving model |
+| `JUDGE_MODEL` | `openai/gpt-oss-120b` | RAGAS judge |
 | `RETRIEVAL_K` | `8` | Passages passed to the model |
 | `RETRIEVAL_FETCH_K` | `30` | Candidate pool per retriever |
 | `USE_HYBRID` | `1` | Dense + BM25 fusion; `0` for dense-only MMR |
@@ -406,11 +411,11 @@ Never commit `.env` or `.streamlit/secrets.toml`.
 | `tests/test_rag.py` | 352 | Retrieval, RRF, citations, prompt assembly, streaming, rate-limit retry. |
 | `tests/test_factory_and_ingest.py` | 161 | The honesty contract, year tagging, digest dedup, heuristic scorer. |
 | `tests/test_dataset_generation.py` | 63 | The Q&A parser, including the multi-line truncation regression. |
-| `tests/test_ui_helpers.py` | 205 | Starter questions exist in the gold set, follow-up selection, source grouping, display names, export, API-key error detection. |
+| `tests/test_ui_helpers.py` | 205 | Every suggested question passed the committed evaluation, follow-up selection, source grouping, display names, export, API-key error detection. |
 | `.github/workflows/ci.yml` | - | ruff lint + format check + pytest on every push. |
 | `pyproject.toml` | - | ruff and pytest configuration. |
 
-All 82 tests run offline: no API key, no index, no network.
+All 84 tests run offline: no API key, no index, no network.
 
 #### Documentation
 
@@ -428,7 +433,7 @@ All 82 tests run offline: no API key, no index, no network.
 ## Known limitations
 
 - **Neither evaluation target is reliably met yet** (see [Evaluation](#evaluation)). The main cause is diagnosed: large older documents sometimes outrank current ones.
-- **The free Groq tier sets the throughput ceiling:** 6,000 tokens per minute shared by everyone using a deployment, roughly 2 to 3 questions per minute. The interface explains the wait instead of showing a bare error.
+- **The free Groq tier sets the throughput ceiling:** 1,000 requests a day and 8,000 tokens a minute (December 2026), shared by everyone using a deployment, roughly 3 questions per minute. The interface explains the wait instead of showing a bare error.
 - **Answers are only as current as the documents.** Fees, deadlines and rankings change every year, so verify anything important with the institute directly.
 - **Fee tables are chunked as prose,** so a table can split mid-row. Table-aware extraction is the next retrieval improvement to measure.
 - **The corpus is trusted.** Instructions and retrieved text are not structurally separated, so do not add unreviewed third-party documents to `data/`.
