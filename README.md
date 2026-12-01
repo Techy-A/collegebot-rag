@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start"><b>Quick start</b></a> &nbsp;·&nbsp; <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp; <a href="#evaluation"><b>Evaluation</b></a> &nbsp;·&nbsp; <a href="#known-limitations"><b>Limitations</b></a>
+  <a href="https://collegebot-thapar.streamlit.app"><b>Live demo</b></a> &nbsp;·&nbsp; <a href="#quick-start"><b>Quick start</b></a> &nbsp;·&nbsp; <a href="#how-it-works"><b>How it works</b></a> &nbsp;·&nbsp; <a href="#evaluation"><b>Evaluation</b></a> &nbsp;·&nbsp; <a href="#known-limitations"><b>Limitations</b></a>
 </p>
 
 ![CI](https://github.com/Techy-A/collegebot-rag/actions/workflows/ci.yml/badge.svg)
