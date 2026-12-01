@@ -7,7 +7,8 @@
 </p>
 
 ![CI](https://github.com/Techy-A/collegebot-rag/actions/workflows/ci.yml/badge.svg)
-![Tests](https://img.shields.io/badge/tests-84%20offline-2ea44f?style=flat-square)
+[![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://collegebot-thapar.streamlit.app)
+![Tests](https://img.shields.io/badge/tests-85%20offline-2ea44f?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)
 
 **A grounded question-answering assistant for Thapar Institute of Engineering and Technology.** It answers questions about admissions, fees, hostels, courses, scholarships, placements and campus policy **only** from a corpus of source documents, cites the document, page and year it used, and **declines when the answer is not there**.
@@ -29,7 +30,7 @@ It runs entirely on free infrastructure: FAISS and BM25 for search, Hugging Face
 | **Interface** | Topic cards, related follow-up questions, helpful / not helpful feedback, conversation export, a browsable list of the indexed documents |
 | **Refusals** | Out-of-corpus questions get a distinct "not in the knowledge base" notice, never a guess |
 | **Evaluation** | 39-question gold set over the real corpus: refusal accuracy **0.87 to 0.97**, fact recall **0.74 to 0.77** (targets 0.95 and 0.85, not yet met) |
-| **Engineering** | 84 offline tests, ruff lint and format, GitHub Actions CI on every push |
+| **Engineering** | 85 offline tests, ruff lint and format, GitHub Actions CI on every push |
 | **Fine-tuning** | QLoRA pipeline for Phi-3-mini and Mistral-7B, built and tested; the training run itself is still to be executed |
 
 ## What makes it different
@@ -70,7 +71,7 @@ Then ask something it should refuse, such as *"What is the B.Tech fee at IIT Del
 <summary><b>Other commands</b></summary>
 
 ```bash
-pytest tests/ -q                                  # 84 tests, no API key or index needed
+pytest tests/ -q                                  # 85 tests, no API key or index needed
 python evaluation/ragas_eval.py                   # grounding checks on the real corpus
 python evaluation/ragas_eval.py --ragas --limit 8 # adds LLM-judged RAGAS on a subset
 python evaluation/ragas_eval.py --multi-turn      # follow-up conversation scenarios
@@ -415,7 +416,7 @@ Never commit `.env` or `.streamlit/secrets.toml`.
 | `.github/workflows/ci.yml` | - | ruff lint + format check + pytest on every push. |
 | `pyproject.toml` | - | ruff and pytest configuration. |
 
-All 84 tests run offline: no API key, no index, no network.
+All 85 tests run offline: no API key, no index, no network.
 
 #### Documentation
 
