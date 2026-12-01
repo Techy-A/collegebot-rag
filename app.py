@@ -76,33 +76,51 @@ CHAT_VIEW, MAP_VIEW = "Ask CollegeBot", "Campus & city map"
 # ------------------------------------------------------------------
 # Styling and cached resources
 # ------------------------------------------------------------------
-@st.cache_data
-def load_css() -> str:
-    path = Path(__file__).parent / "assets" / "style.css"
-    return path.read_text(encoding="utf-8") if path.exists() else ""
+CSS_PATH = Path(__file__).parent / "assets" / "style.css"
+MANIFEST_PATH = Path(FAISS_PATH) / "manifest.json"
 
 
-# Cached on the store path alone.  Model choice and temperature are NOT part of
-# the key, so changing them never reloads the index; and no conversation state
-# is created in here, so nothing is shared between sessions.
-@st.cache_resource(show_spinner=False)
-def get_store(faiss_path: str):
+def _mtime(path) -> float:
+    """A cache key that changes when the file does.
+
+    Streamlit Cloud applies a git push by re-running the script in the same
+    process, so a cache keyed on a path alone keeps serving the old file (this
+    is how a stylesheet update once failed to reach the live site).  Keying on
+    the modification time picks up the new file on the next run.
+    """
+    try:
+        return os.path.getmtime(path)
+    except OSError:
+        return 0.0
+
+
+@st.cache_data(max_entries=1)
+def load_css(version: float) -> str:
+    return CSS_PATH.read_text(encoding="utf-8") if CSS_PATH.exists() else ""
+
+
+# Keyed on the store path and the index's build time.  Model choice and
+# temperature are NOT part of the key, so changing them never reloads the
+# index; no conversation state is created in here, so nothing is shared
+# between sessions; and max_entries=1 frees the old index after a rebuild.
+@st.cache_resource(show_spinner=False, max_entries=1)
+def get_store(faiss_path: str, version: float):
     return rag.load_corpus(faiss_path)
 
 
-@st.cache_data
-def get_kb(faiss_path: str) -> dict:
+@st.cache_data(max_entries=1)
+def get_kb(faiss_path: str, version: float) -> dict:
     return ui.knowledge_base_summary(ui.load_manifest(faiss_path))
 
 
-@st.cache_data
-def get_places(path: str) -> dict:
+@st.cache_data(max_entries=1)
+def get_places(path: str, version: float) -> dict:
     return ui.load_places(path)
 
 
-st.markdown(f"<style>{load_css()}</style>", unsafe_allow_html=True)
+st.markdown(f"<style>{load_css(_mtime(CSS_PATH))}</style>", unsafe_allow_html=True)
 
-kb = get_kb(FAISS_PATH)
+kb = get_kb(FAISS_PATH, _mtime(MANIFEST_PATH))
 models = available_models()
 
 for key, default in (
@@ -527,7 +545,7 @@ def render_map_view() -> None:
     import pandas as pd
     import plotly.graph_objects as go
 
-    data = get_places(PLACES_PATH)
+    data = get_places(PLACES_PATH, _mtime(PLACES_PATH))
     view = st.radio(
         "Map", tuple(ui.MAP_VIEWS), horizontal=True, key="map_view", label_visibility="collapsed"
     )
@@ -669,7 +687,7 @@ try:
         "Loading the knowledge base. The first visit after a quiet spell takes "
         "about half a minute while the search index warms up."
     ):
-        store = get_store(FAISS_PATH)
+        store = get_store(FAISS_PATH, _mtime(MANIFEST_PATH))
 except Exception as exc:  # noqa: BLE001 - surfaced to the user below
     store_error = str(exc)
 
