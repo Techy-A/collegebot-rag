@@ -45,6 +45,17 @@ DEFAULT_GROQ_MODEL = "qwen/qwen3.8-27b"
 GROQ_MODEL = os.getenv("GROQ_MODEL", "").strip() or DEFAULT_GROQ_MODEL
 
 GROQ_CHOICE = f"groq/{GROQ_MODEL}"
+
+# The free tier also caps each model at 200,000 tokens per DAY (December
+# 2026), roughly 90 answers.  Limits are per model, so when the primary model's
+# daily budget is spent the app may answer with a fallback -- always labelled
+# as such, never passed off as the primary.  Empty GROQ_FALLBACK_MODELS turns
+# fallback off.
+FALLBACK_GROQ_MODELS = [
+    m.strip()
+    for m in os.getenv("GROQ_FALLBACK_MODELS", "openai/gpt-oss-20b").split(",")
+    if m.strip() and m.strip() != GROQ_MODEL
+]
 PHI3_CHOICE = "phi3-mini-finetuned"
 MISTRAL_CHOICE = "mistral-7b-finetuned"
 
@@ -62,6 +73,7 @@ def groq_label(model: str) -> str:
 
 LABELS = {
     GROQ_CHOICE: groq_label(GROQ_MODEL),
+    **{f"groq/{m}": groq_label(m) for m in FALLBACK_GROQ_MODELS},
     PHI3_CHOICE: "Phi-3-mini (fine-tuned)",
     MISTRAL_CHOICE: "Mistral-7B (fine-tuned)",
 }
@@ -90,6 +102,14 @@ def available_models() -> List[str]:
     return models
 
 
+def fallback_choices(choice: str) -> List[str]:
+    """Models to try, in order, after `choice` hits a rate limit (Groq primary only)."""
+    _load_env()
+    if choice != GROQ_CHOICE or not os.getenv("GROQ_API_KEY", "").strip():
+        return []
+    return [f"groq/{m}" for m in FALLBACK_GROQ_MODELS]
+
+
 def get_llm(choice: str, temperature: float = 0.05, streaming: bool = True):
     """
     Resolve a selection string to a LangChain chat model.
@@ -101,6 +121,9 @@ def get_llm(choice: str, temperature: float = 0.05, streaming: bool = True):
 
     if choice == GROQ_CHOICE:
         return _build_groq(temperature, streaming)
+
+    if choice.startswith("groq/") and choice[len("groq/") :] in FALLBACK_GROQ_MODELS:
+        return _build_groq(temperature, streaming, model=choice[len("groq/") :])
 
     if choice == PHI3_CHOICE:
         return _build_hf_endpoint(_require("PHI3_ENDPOINT_URL", choice), temperature)
@@ -129,7 +152,7 @@ def _require(var: str, choice: str) -> str:
 # free tier's limits (1,000 requests/day and 8,000 tokens/minute per model in
 # December 2026) are the binding constraint for this app -- not model speed.
 # -----------------------------------------------------------------------
-def _build_groq(temperature: float, streaming: bool = True):
+def _build_groq(temperature: float, streaming: bool = True, model: str = GROQ_MODEL):
     from langchain_groq import ChatGroq
 
     api_key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -142,7 +165,7 @@ def _build_groq(temperature: float, streaming: bool = True):
 
     return ChatGroq(
         groq_api_key=api_key,
-        model_name=GROQ_MODEL,
+        model_name=model,
         temperature=temperature,
         # Output tokens count against the same tokens/minute budget as the
         # prompt.  Observed answers run 150-250 tokens, so 700 leaves headroom

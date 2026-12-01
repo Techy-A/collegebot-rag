@@ -1,0 +1,740 @@
+{
+ "campus_center": {
+  "lat": 30.35449,
+  "lon": 76.36621
+ },
+ "attribution": "Map data (c) OpenStreetMap contributors, ODbL; some landmark coordinates from Wikipedia.",
+ "built": "2026-12-01",
+ "places": [
+  {
+   "name": "Kravings food court",
+   "category": "Food on campus",
+   "lat": 30.35361,
+   "lon": 76.36694,
+   "km_from_campus": 0.1,
+   "note": "Multi-outlet food court; student guides list Dominos, Subway, Anna Chowpati, NIC, Moti Mahal, Burgrill and Barista.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1318424159"
+  },
+  {
+   "name": "G-Block Canteen",
+   "category": "Food on campus",
+   "lat": 30.35281,
+   "lon": 76.36896,
+   "km_from_campus": 0.3,
+   "note": "Canteen next to the G-Block academic building.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1318424161"
+  },
+  {
+   "name": "Waterbody Cafe",
+   "category": "Food on campus",
+   "lat": 30.35507,
+   "lon": 76.36994,
+   "km_from_campus": 0.4,
+   "note": "Cafe by the campus water body; students name it and the Skywalk as a favourite hangout.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/12201826982"
+  },
+  {
+   "name": "Ahaar",
+   "category": "Food on campus",
+   "lat": 30.35301,
+   "lon": 76.37218,
+   "km_from_campus": 0.6,
+   "note": "Restaurant near the academic blocks; one of the eateries students name most often.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/12201826938"
+  },
+  {
+   "name": "TSLAS Canteen",
+   "category": "Food on campus",
+   "lat": 30.35684,
+   "lon": 76.3716,
+   "km_from_campus": 0.6,
+   "note": "Canteen at the Thapar School of Liberal Arts and Sciences.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/12201827004"
+  },
+  {
+   "name": "Babloo Ke Parathe",
+   "category": "Food on campus",
+   "lat": 30.35771,
+   "lon": 76.36449,
+   "km_from_campus": 0.4,
+   "note": "Paratha stall (regional food).",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/3833310181"
+  },
+  {
+   "name": "Wrapchik",
+   "category": "Food on campus",
+   "lat": 30.35439,
+   "lon": 76.36208,
+   "km_from_campus": 0.4,
+   "note": "Wraps; in the Cos Complex.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/3979965261"
+  },
+  {
+   "name": "Pizza Nation",
+   "category": "Food on campus",
+   "lat": 30.35418,
+   "lon": 76.36229,
+   "km_from_campus": 0.4,
+   "note": "Pizza; in the Cos Complex.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/7429306564"
+  },
+  {
+   "name": "Sips and Bites",
+   "category": "Food on campus",
+   "lat": 30.35422,
+   "lon": 76.36225,
+   "km_from_campus": 0.4,
+   "note": "Snacks and drinks; in the Cos Complex.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/12201827010"
+  },
+  {
+   "name": "Chai Nagri",
+   "category": "Food on campus",
+   "lat": 30.35414,
+   "lon": 76.36234,
+   "km_from_campus": 0.4,
+   "note": "Tea cafe; in the Cos Complex.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/12201827009"
+  },
+  {
+   "name": "Dessert Club",
+   "category": "Food on campus",
+   "lat": 30.35411,
+   "lon": 76.36239,
+   "km_from_campus": 0.4,
+   "note": "Ice cream and desserts; in the Cos Complex.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/12201827008"
+  },
+  {
+   "name": "Honey",
+   "category": "Food on campus",
+   "lat": 30.35435,
+   "lon": 76.36211,
+   "km_from_campus": 0.4,
+   "note": "Cafe; in the Cos Complex.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/12201827013"
+  },
+  {
+   "name": "Iqbal Juice Corner",
+   "category": "Food on campus",
+   "lat": 30.3543,
+   "lon": 76.36215,
+   "km_from_campus": 0.4,
+   "note": "Fresh juice; in the Cos Complex.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/12201827012"
+  },
+  {
+   "name": "Bombay Munchery",
+   "category": "Food on campus",
+   "lat": 30.3545,
+   "lon": 76.36201,
+   "km_from_campus": 0.4,
+   "note": "Cafe; in the Cos Complex.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/12201826987"
+  },
+  {
+   "name": "Jaggi Restaurant",
+   "category": "Food near campus",
+   "lat": 30.34364,
+   "lon": 76.3785,
+   "km_from_campus": 1.7,
+   "note": "Restaurant just outside campus.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/7429317578"
+  },
+  {
+   "name": "Cafe Coffee Day",
+   "category": "Food near campus",
+   "lat": 30.34588,
+   "lon": 76.37715,
+   "km_from_campus": 1.4,
+   "note": "Coffee chain outlet near campus.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/1512568472"
+  },
+  {
+   "name": "ECCO Cafe & Alehouse",
+   "category": "Food near campus",
+   "lat": 30.34542,
+   "lon": 76.38012,
+   "km_from_campus": 1.7,
+   "note": "Cafe serving fast food, sandwiches and coffee.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/10973218016"
+  },
+  {
+   "name": "Hotel Jiwan Plaza",
+   "category": "Food near campus",
+   "lat": 30.34469,
+   "lon": 76.37849,
+   "km_from_campus": 1.6,
+   "note": "Hotel restaurant near campus.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/1514012385"
+  },
+  {
+   "name": "Chawla's Chicken Treat",
+   "category": "Food near campus",
+   "lat": 30.33865,
+   "lon": 76.38157,
+   "km_from_campus": 2.3,
+   "note": "Restaurant.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/1330738634"
+  },
+  {
+   "name": "Amritam Hall (Hostel B)",
+   "category": "Hostels",
+   "lat": 30.35151,
+   "lon": 76.3633,
+   "km_from_campus": 0.4,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/relation/5958284"
+  },
+  {
+   "name": "Prithvi Hall (Hostel C)",
+   "category": "Hostels",
+   "lat": 30.35127,
+   "lon": 76.36134,
+   "km_from_campus": 0.6,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/relation/5958285"
+  },
+  {
+   "name": "Neeram Hall (Hostel D)",
+   "category": "Hostels",
+   "lat": 30.35114,
+   "lon": 76.36009,
+   "km_from_campus": 0.7,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1318424169"
+  },
+  {
+   "name": "Vasudha Hall (Hostel E)",
+   "category": "Hostels",
+   "lat": 30.35508,
+   "lon": 76.36657,
+   "km_from_campus": 0.1,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395273952"
+  },
+  {
+   "name": "Vasudha Hall (Hostel G)",
+   "category": "Hostels",
+   "lat": 30.35433,
+   "lon": 76.36669,
+   "km_from_campus": 0.0,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1582636905"
+  },
+  {
+   "name": "Vyan Hall (Hostel H)",
+   "category": "Hostels",
+   "lat": 30.35296,
+   "lon": 76.36456,
+   "km_from_campus": 0.2,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/396662411"
+  },
+  {
+   "name": "Ira Hall (Hostel I)",
+   "category": "Hostels",
+   "lat": 30.35503,
+   "lon": 76.36768,
+   "km_from_campus": 0.2,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/relation/5935496"
+  },
+  {
+   "name": "Tejas Hall (Hostel J)",
+   "category": "Hostels",
+   "lat": 30.35283,
+   "lon": 76.36347,
+   "km_from_campus": 0.3,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/relation/22199517"
+  },
+  {
+   "name": "Ambaram Hall (Hostel K)",
+   "category": "Hostels",
+   "lat": 30.35713,
+   "lon": 76.3636,
+   "km_from_campus": 0.4,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/relation/9104823"
+  },
+  {
+   "name": "Viyat Hall (Hostel L)",
+   "category": "Hostels",
+   "lat": 30.35746,
+   "lon": 76.3663,
+   "km_from_campus": 0.3,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/relation/11558124"
+  },
+  {
+   "name": "Ananta Hall (Hostel N)",
+   "category": "Hostels",
+   "lat": 30.3545,
+   "lon": 76.36773,
+   "km_from_campus": 0.1,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/525589180"
+  },
+  {
+   "name": "Vyom Hall (Hostel O)",
+   "category": "Hostels",
+   "lat": 30.35146,
+   "lon": 76.36236,
+   "km_from_campus": 0.5,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1582722165"
+  },
+  {
+   "name": "Vahni Hall (Hostel Q)",
+   "category": "Hostels",
+   "lat": 30.35208,
+   "lon": 76.36757,
+   "km_from_campus": 0.3,
+   "note": "Student residence hall.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1582722169"
+  },
+  {
+   "name": "Main Block",
+   "category": "Academic",
+   "lat": 30.35476,
+   "lon": 76.36954,
+   "km_from_campus": 0.3,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1028320602"
+  },
+  {
+   "name": "B-Block",
+   "category": "Academic",
+   "lat": 30.35307,
+   "lon": 76.37128,
+   "km_from_campus": 0.5,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395273960"
+  },
+  {
+   "name": "C-Block",
+   "category": "Academic",
+   "lat": 30.35354,
+   "lon": 76.37117,
+   "km_from_campus": 0.5,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395276323"
+  },
+  {
+   "name": "D-Block",
+   "category": "Academic",
+   "lat": 30.35397,
+   "lon": 76.37059,
+   "km_from_campus": 0.4,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395276331"
+  },
+  {
+   "name": "E-Block",
+   "category": "Academic",
+   "lat": 30.35342,
+   "lon": 76.37238,
+   "km_from_campus": 0.6,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/relation/5935182"
+  },
+  {
+   "name": "F-Block",
+   "category": "Academic",
+   "lat": 30.35394,
+   "lon": 76.37222,
+   "km_from_campus": 0.6,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/relation/5935183"
+  },
+  {
+   "name": "G-Block",
+   "category": "Academic",
+   "lat": 30.35357,
+   "lon": 76.3693,
+   "km_from_campus": 0.3,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395298081"
+  },
+  {
+   "name": "H-Block",
+   "category": "Academic",
+   "lat": 30.35331,
+   "lon": 76.37292,
+   "km_from_campus": 0.7,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1318424162"
+  },
+  {
+   "name": "Directorate",
+   "category": "Academic",
+   "lat": 30.35269,
+   "lon": 76.37172,
+   "km_from_campus": 0.6,
+   "note": "Administrative offices.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395273957"
+  },
+  {
+   "name": "Thapar School of Liberal Arts & Sciences",
+   "category": "Academic",
+   "lat": 30.35626,
+   "lon": 76.37216,
+   "km_from_campus": 0.6,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1582636906"
+  },
+  {
+   "name": "Department of Energy & Environment",
+   "category": "Academic",
+   "lat": 30.35696,
+   "lon": 76.37196,
+   "km_from_campus": 0.6,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1582733231"
+  },
+  {
+   "name": "Experiential Learning Centre (ELC)",
+   "category": "Academic",
+   "lat": 30.35473,
+   "lon": 76.37238,
+   "km_from_campus": 0.6,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1582733211"
+  },
+  {
+   "name": "Venture Lab",
+   "category": "Academic",
+   "lat": 30.35604,
+   "lon": 76.37144,
+   "km_from_campus": 0.5,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1582733210"
+  },
+  {
+   "name": "Mechanical Workshop",
+   "category": "Academic",
+   "lat": 30.35455,
+   "lon": 76.37141,
+   "km_from_campus": 0.5,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395276332"
+  },
+  {
+   "name": "TAN Complex",
+   "category": "Academic",
+   "lat": 30.35361,
+   "lon": 76.36855,
+   "km_from_campus": 0.2,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395273984"
+  },
+  {
+   "name": "Cos Complex",
+   "category": "Facilities and hangouts",
+   "lat": 30.35421,
+   "lon": 76.36241,
+   "km_from_campus": 0.4,
+   "note": "Campus shopping hub: food outlets, a general store (Kabir's Store), stationery, salon and an ATM.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/379015778"
+  },
+  {
+   "name": "Open Air Theatre (OAT)",
+   "category": "Facilities and hangouts",
+   "lat": 30.35437,
+   "lon": 76.36251,
+   "km_from_campus": 0.4,
+   "note": "Open-air venue for cultural events.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/379015776"
+  },
+  {
+   "name": "Nirvana Meditation Park",
+   "category": "Facilities and hangouts",
+   "lat": 30.35256,
+   "lon": 76.36707,
+   "km_from_campus": 0.2,
+   "note": "Quiet garden for meditation and a walk.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395256499"
+  },
+  {
+   "name": "Fete Area",
+   "category": "Facilities and hangouts",
+   "lat": 30.35441,
+   "lon": 76.36393,
+   "km_from_campus": 0.2,
+   "note": "Open ground used for fests and fairs.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/396666360"
+  },
+  {
+   "name": "Auditorium",
+   "category": "Facilities and hangouts",
+   "lat": 30.35197,
+   "lon": 76.37068,
+   "km_from_campus": 0.5,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395118276"
+  },
+  {
+   "name": "Health Centre",
+   "category": "Facilities and hangouts",
+   "lat": 30.3559,
+   "lon": 76.36861,
+   "km_from_campus": 0.3,
+   "note": "Campus health centre with doctors and first aid.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395295754"
+  },
+  {
+   "name": "State Bank of India",
+   "category": "Facilities and hangouts",
+   "lat": 30.3526,
+   "lon": 76.3705,
+   "km_from_campus": 0.5,
+   "note": "Bank branch on campus.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/12201826937"
+  },
+  {
+   "name": "Post Office",
+   "category": "Facilities and hangouts",
+   "lat": 30.35272,
+   "lon": 76.37045,
+   "km_from_campus": 0.5,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/14402798309"
+  },
+  {
+   "name": "Gurudwara",
+   "category": "Facilities and hangouts",
+   "lat": 30.3523,
+   "lon": 76.36252,
+   "km_from_campus": 0.4,
+   "note": "On campus.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395104844"
+  },
+  {
+   "name": "Shiv Mandir",
+   "category": "Facilities and hangouts",
+   "lat": 30.35253,
+   "lon": 76.36271,
+   "km_from_campus": 0.4,
+   "note": "On campus.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1318424157"
+  },
+  {
+   "name": "Back Gate",
+   "category": "Facilities and hangouts",
+   "lat": 30.35305,
+   "lon": 76.35926,
+   "km_from_campus": 0.7,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/4004160443"
+  },
+  {
+   "name": "Cricket Ground",
+   "category": "Sports",
+   "lat": 30.35588,
+   "lon": 76.36364,
+   "km_from_campus": 0.3,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395105585"
+  },
+  {
+   "name": "Football Ground",
+   "category": "Sports",
+   "lat": 30.35422,
+   "lon": 76.36132,
+   "km_from_campus": 0.5,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/382202096"
+  },
+  {
+   "name": "Athletic (synthetic) Track",
+   "category": "Sports",
+   "lat": 30.35431,
+   "lon": 76.3613,
+   "km_from_campus": 0.5,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/379015173"
+  },
+  {
+   "name": "Tennis Courts",
+   "category": "Sports",
+   "lat": 30.3552,
+   "lon": 76.36574,
+   "km_from_campus": 0.1,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395236508"
+  },
+  {
+   "name": "Indoor Badminton Court",
+   "category": "Sports",
+   "lat": 30.35484,
+   "lon": 76.3653,
+   "km_from_campus": 0.1,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/1322703539"
+  },
+  {
+   "name": "Sports Office",
+   "category": "Sports",
+   "lat": 30.35552,
+   "lon": 76.36494,
+   "km_from_campus": 0.2,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/395293501"
+  },
+  {
+   "name": "Qila Mubarak",
+   "category": "Places to visit",
+   "lat": 30.32415,
+   "lon": 76.4031,
+   "km_from_campus": 4.9,
+   "note": "18th-century fort and palace complex in the old city; the Darbar Hall displays historic weapons.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/relation/14899461"
+  },
+  {
+   "name": "Old Moti Bagh Palace and Sheesh Mahal",
+   "category": "Places to visit",
+   "lat": 30.30814,
+   "lon": 76.39357,
+   "km_from_campus": 5.8,
+   "note": "Palace completed under Maharaja Bhupinder Singh, now home to the National Institute of Sports; the Sheesh Mahal (Palace of Mirrors) stands behind it.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/638264256"
+  },
+  {
+   "name": "Shri Kali Devi Mandir",
+   "category": "Places to visit",
+   "lat": 30.33666,
+   "lon": 76.39416,
+   "km_from_campus": 3.3,
+   "note": "Temple built by Maharaja Bhupinder Singh, who brought a 6-ft statue of Kali from Bengal.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/1491501512"
+  },
+  {
+   "name": "Gurudwara Dukh Niwaran Sahib",
+   "category": "Places to visit",
+   "lat": 30.3471,
+   "lon": 76.3961,
+   "km_from_campus": 3.0,
+   "note": "Major gurudwara of Patiala.",
+   "source": "Wikipedia",
+   "ref": "https://en.wikipedia.org/wiki/Gurdwara_Dukh_Nivaran_Sahib"
+  },
+  {
+   "name": "Qila Bahadurgarh",
+   "category": "Places to visit",
+   "lat": 30.3638,
+   "lon": 76.4708,
+   "km_from_campus": 10.1,
+   "note": "Fort at Bahadurgarh on the edge of Patiala; the ninth Guru Tegh Bahadur stayed here.",
+   "source": "Wikipedia",
+   "ref": "https://en.wikipedia.org/wiki/Bahadurgarh_Fort"
+  },
+  {
+   "name": "Fountain Chowk",
+   "category": "Places to visit",
+   "lat": 30.33125,
+   "lon": 76.38938,
+   "km_from_campus": 3.4,
+   "note": "Landmark roundabout in the city.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/1491496427"
+  },
+  {
+   "name": "Patiala Railway Station",
+   "category": "Transport and hospital",
+   "lat": 30.34216,
+   "lon": 76.40227,
+   "km_from_campus": 3.7,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/node/596933637"
+  },
+  {
+   "name": "Patiala Bus Stand",
+   "category": "Transport and hospital",
+   "lat": 30.33938,
+   "lon": 76.40269,
+   "km_from_campus": 3.9,
+   "note": "",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/290698289"
+  },
+  {
+   "name": "Rajindra Hospital (Government Medical College)",
+   "category": "Transport and hospital",
+   "lat": 30.32917,
+   "lon": 76.3839,
+   "km_from_campus": 3.3,
+   "note": "Large government hospital; the main referral hospital for emergencies.",
+   "source": "OpenStreetMap",
+   "ref": "https://www.openstreetmap.org/way/626943916"
+  }
+ ]
+}

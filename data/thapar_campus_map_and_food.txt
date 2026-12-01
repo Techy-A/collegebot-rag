@@ -1,0 +1,112 @@
+THAPAR INSTITUTE OF ENGINEERING AND TECHNOLOGY (TIET), PATIALA
+CAMPUS MAP, FOOD SPOTS AND STUDENT HANGOUTS
+Reference document compiled from OpenStreetMap and public web sources (December 2026)
+
+CAMPUS ADDRESS AND LAYOUT
+TIET's postal address is P.O. Box 32, Bhadson Road, Patiala, Punjab 147004.
+The campus covers about 250 acres. On the campus map, the academic blocks
+(Main Block, B-Block to H-Block and the Directorate) are grouped on the eastern
+side of the campus, the residence halls (hostels) are spread across the western
+and central parts, and the playing fields sit between them.
+
+The CollegeBot map (Map view in the app) pins 73 places on and around campus
+using OpenStreetMap data. The Central Library is not pinned because it is not
+yet mapped in OpenStreetMap.
+
+HOSTELS (RESIDENCE HALLS) ON THE CAMPUS MAP
+Hostels at TIET are named halls; the older letter names are still widely used.
+  - Amritam Hall (Hostel B)
+  - Prithvi Hall (Hostel C)
+  - Neeram Hall (Hostel D)
+  - Vasudha Hall (Hostel E) and Vasudha Hall (Hostel G)
+  - Vyan Hall (Hostel H)
+  - Ira Hall (Hostel I)
+  - Tejas Hall (Hostel J)
+  - Ambaram Hall (Hostel K)
+  - Viyat Hall (Hostel L)
+  - Ananta Hall (Hostel N)
+  - Vyom Hall (Hostel O)
+  - Vahni Hall (Hostel Q)
+A student-made campus guide lists Agira Hall (Hostel A) as a boys' hostel, and
+Ira Hall, Vahni Hall and Vasudha Hall as girls' hostels.
+
+ACADEMIC BUILDINGS ON THE CAMPUS MAP
+  - Main Block
+  - B-Block, C-Block, D-Block, E-Block, F-Block, G-Block and H-Block
+  - Directorate (administrative offices)
+  - Thapar School of Liberal Arts and Sciences (TSLAS)
+  - Department of Energy and Environment
+  - Experiential Learning Centre (ELC)
+  - Venture Lab
+  - TAN Complex
+  - Mechanical Workshop
+
+FOOD ON CAMPUS (FOOD MAP)
+Kravings food court
+  A multi-outlet food court. A student-made campus guide lists these outlets in
+  Kravings: Dominos, Subway, Anna Chowpati, NIC, Moti Mahal, Burgrill and
+  Barista.
+
+Cos Complex (the campus shopping hub) food outlets:
+  - Wrapchik (wraps)
+  - Pizza Nation (pizza)
+  - Sips and Bites (snacks and drinks)
+  - Chai Nagri (tea cafe)
+  - Dessert Club (ice cream and desserts)
+  - Honey (cafe)
+  - Iqbal Juice Corner (fresh juice)
+  - Bombay Munchery (cafe)
+
+Other places to eat on campus:
+  - G-Block Canteen, next to the G-Block academic building
+  - Waterbody Cafe, by the campus water body
+  - Ahaar, a restaurant near the academic blocks
+  - TSLAS Canteen, at the Thapar School of Liberal Arts and Sciences
+  - Babloo Ke Parathe, a paratha stall
+
+Canteen operator and night canteens:
+  Student reviews describe the main campus canteens as run by Sodexo, with an
+  Amul counter, a juice centre and a Maggi point. According to a student review,
+  every hostel also has a night canteen that stays open from about 6:30 pm to
+  1 am. Hostel messes serve regular meals (see the fees document for mess
+  charges).
+
+STUDENTS' FAVOURITE SPOTS
+Student reviews most often name these as the most popular places:
+  - Kravings, Ahaar and Jaggi are named as the most famous places to eat.
+    OpenStreetMap places Jaggi Restaurant just outside the campus, about 1.7 km
+    from the campus centre.
+  - The Skywalk and its water-body cafe (Waterbody Cafe) are named as a popular
+    hangout.
+  - The main cafeteria near the academic blocks is described as the go-to place
+    for students to meet.
+Other well-known spots on the campus map:
+  - Cos Complex, for food, a general store (Kabir's Store), stationery, a salon
+    and an ATM
+  - Open Air Theatre (OAT), the open-air venue for cultural events
+  - Nirvana Meditation Park, a quiet garden for meditation and walks
+  - Fete Area, the open ground used for fests and fairs
+
+OTHER FACILITIES ON THE CAMPUS MAP
+  - Health Centre (doctors and first aid)
+  - State Bank of India branch
+  - Post Office
+  - Auditorium
+  - Gurudwara and Shiv Mandir, both on campus
+  - Back Gate
+
+SPORTS FACILITIES ON THE CAMPUS MAP
+  - Cricket Ground
+  - Football Ground
+  - Athletic synthetic track
+  - Tennis courts
+  - Indoor badminton court
+  - Sports Office
+
+Sources:
+https://www.openstreetmap.org (map data, (c) OpenStreetMap contributors, ODbL)
+https://loc8tiet.netlify.app/
+https://collegedunia.com/reviews/858578-anonymous-review-on-thapar-institute-of-engineering-and-technology-thapar-university-patiala
+https://collegedunia.com/reviews/202091-student-review-on-thapar-institute-of-engineering-and-technology-thapar-patiala
+https://in.worldorgs.com/catalog/patiala/bar-_and_-grill/thapar-cafeteria
+https://portal.thapar.edu/students/pages/disciplinary

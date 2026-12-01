@@ -61,13 +61,16 @@ from dotenv import load_dotenv
 load_dotenv(dotenv_path=Path(__file__).parent / ".env", override=False)
 
 import rag
+import safety
 import ui_helpers as ui
-from llm_factory import LABELS, available_models, get_llm
+from llm_factory import LABELS, available_models, fallback_choices, get_llm
 from prompts import REFUSAL_TEXT, is_refusal
 
 rag.configure_logging()
 
 FAISS_PATH = os.getenv("FAISS_PATH", "./faiss_store")
+PLACES_PATH = str(Path(__file__).parent / "assets" / "map_places.json")
+CHAT_VIEW, MAP_VIEW = "Ask CollegeBot", "Campus & city map"
 
 
 # ------------------------------------------------------------------
@@ -92,12 +95,22 @@ def get_kb(faiss_path: str) -> dict:
     return ui.knowledge_base_summary(ui.load_manifest(faiss_path))
 
 
+@st.cache_data
+def get_places(path: str) -> dict:
+    return ui.load_places(path)
+
+
 st.markdown(f"<style>{load_css()}</style>", unsafe_allow_html=True)
 
 kb = get_kb(FAISS_PATH)
 models = available_models()
 
-for key, default in (("messages", []), ("pending", None), ("next_id", 1)):
+for key, default in (
+    ("messages", []),
+    ("pending", None),
+    ("next_id", 1),
+    ("view", CHAT_VIEW),
+):
     if key not in st.session_state:
         st.session_state[key] = default
 
@@ -107,6 +120,7 @@ for key, default in (("messages", []), ("pending", None), ("next_id", 1)):
 # ------------------------------------------------------------------
 def ask(question: str) -> None:
     st.session_state.pending = question
+    st.session_state.view = CHAT_VIEW
 
 
 def set_feedback(msg_id: int, value: str) -> None:
@@ -143,6 +157,13 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     status_slot = st.empty()
+
+    st.radio(
+        "View",
+        (CHAT_VIEW, MAP_VIEW),
+        key="view",
+        label_visibility="collapsed",
+    )
 
     st.markdown("---")
 
@@ -185,7 +206,7 @@ with st.sidebar:
 
     st.markdown("---")
 
-    st.button("New conversation", on_click=new_conversation, use_container_width=True)
+    st.button("Start a new chat", on_click=new_conversation, use_container_width=True)
     # Filled at the end of the run, so the transcript includes the turn that
     # was just answered.
     export_slot = st.empty()
@@ -216,6 +237,24 @@ with st.sidebar:
             unsafe_allow_html=True,
         )
 
+    with st.expander("Safety filters"):
+        st.markdown(
+            '<ol class="cb-steps">'
+            "<li><b>Question check.</b> Attempts to rewrite CollegeBot's instructions "
+            "and requests to cause harm are blocked. Messages that sound like a crisis "
+            "get helpline numbers instead of a search.</li>"
+            "<li><b>Personal data.</b> Phone numbers, emails, Aadhaar, PAN and card "
+            "numbers are removed before the question is searched or sent to the model.</li>"
+            "<li><b>Second opinion.</b> Llama Prompt Guard 2 scores each question for "
+            "injection and jailbreak attempts.</li>"
+            "<li><b>Passage check.</b> Retrieved text that tries to give instructions is "
+            "dropped before it reaches the model.</li>"
+            "<li><b>Answer check.</b> Phone numbers, emails and links that are not in the "
+            "sources are removed, so CollegeBot never hands out an invented helpline.</li>"
+            "</ol>",
+            unsafe_allow_html=True,
+        )
+
     foot = []
     if kb["n_chunks"]:
         foot.append(f"{kb['n_chunks']:,} indexed passages")
@@ -229,58 +268,24 @@ with st.sidebar:
 # Masthead (rendered before the index loads, so a cold start is not blank)
 # ------------------------------------------------------------------
 model_label = LABELS.get(model_choice, model_choice or "No model configured")
+on_map = st.session_state.view == MAP_VIEW
+masthead_sub = (
+    "Campus map, food map and places to visit around Patiala"
+    if on_map
+    else "Answers about Thapar Institute, drawn from official documents, with sources"
+)
 st.markdown(
     f"""
 <div class="cb-masthead">
   <div>
     <div class="cb-masthead-title">CollegeBot</div>
-    <div class="cb-masthead-sub">Answers about Thapar Institute, drawn from official documents, with sources</div>
+    <div class="cb-masthead-sub">{masthead_sub}</div>
   </div>
   <span class="cb-chip">{html.escape(str(model_label))}</span>
 </div>
 """,
     unsafe_allow_html=True,
 )
-
-store, store_error = None, None
-try:
-    with st.spinner(
-        "Loading the knowledge base. The first visit after a quiet spell takes "
-        "about half a minute while the search index warms up."
-    ):
-        store = get_store(FAISS_PATH)
-except Exception as exc:  # noqa: BLE001 - surfaced to the user below
-    store_error = str(exc)
-
-healthy = store is not None and bool(models)
-
-if healthy:
-    status_slot.markdown(
-        '<span class="cb-pill cb-pill-ok"><span class="cb-dot"></span>Online</span>',
-        unsafe_allow_html=True,
-    )
-else:
-    status_slot.markdown(
-        '<span class="cb-pill cb-pill-down"><span class="cb-dot"></span>Unavailable</span>',
-        unsafe_allow_html=True,
-    )
-
-if store_error:
-    st.markdown(
-        '<div class="cb-notice cb-notice-error"><span class="cb-notice-icon">◆</span><div>'
-        '<span class="cb-notice-label">Knowledge base unavailable</span>'
-        f"{html.escape(store_error)}</div></div>",
-        unsafe_allow_html=True,
-    )
-elif not models:
-    st.markdown(
-        '<div class="cb-notice cb-notice-refusal"><span class="cb-notice-icon">◇</span><div>'
-        '<span class="cb-notice-label">Setup needed</span>'
-        "No language model is configured, so questions are switched off. Add a free "
-        "GROQ_API_KEY (console.groq.com/keys) to .env, or to this app's Secrets on "
-        "Streamlit Cloud, then reload.</div></div>",
-        unsafe_allow_html=True,
-    )
 
 
 # ------------------------------------------------------------------
@@ -404,12 +409,34 @@ def render_follow_ups(msg: dict) -> None:
         )
 
 
+def render_user(msg: dict) -> None:
+    st.markdown(msg["content"])
+    if msg.get("redacted"):
+        kinds = ", ".join(msg["redacted"])
+        st.markdown(
+            f'<div class="cb-redacted">Removed before searching: {html.escape(kinds)}. '
+            "CollegeBot does not need personal details to answer.</div>",
+            unsafe_allow_html=True,
+        )
+
+
 def render_assistant(msg: dict, latest: bool = False) -> None:
     """Render one stored assistant turn: notice / answer, sources, meta, actions."""
     if msg.get("kind") == "error":
         st.markdown(
             '<div class="cb-notice cb-notice-error"><span class="cb-notice-icon">◆</span><div>'
             f'<span class="cb-notice-label">{html.escape(msg.get("label", "Error"))}</span>'
+            f"{html.escape(msg['content'])}</div></div>",
+            unsafe_allow_html=True,
+        )
+        return
+
+    if msg.get("kind") in ("blocked", "support"):
+        style = "cb-notice-support" if msg["kind"] == "support" else "cb-notice-safety"
+        icon = "◎" if msg["kind"] == "support" else "◇"
+        st.markdown(
+            f'<div class="cb-notice {style}"><span class="cb-notice-icon">{icon}</span><div>'
+            f'<span class="cb-notice-label">{html.escape(msg.get("label", "Safety filter"))}</span>'
             f"{html.escape(msg['content'])}</div></div>",
             unsafe_allow_html=True,
         )
@@ -424,6 +451,16 @@ def render_assistant(msg: dict, latest: bool = False) -> None:
         )
     else:
         st.markdown(msg["content"])
+        if msg.get("fallback_note"):
+            st.markdown(
+                f'<div class="cb-redacted">{html.escape(msg["fallback_note"])}</div>',
+                unsafe_allow_html=True,
+            )
+        if msg.get("safety_note"):
+            st.markdown(
+                f'<div class="cb-redacted">{html.escape(msg["safety_note"])}</div>',
+                unsafe_allow_html=True,
+            )
 
     if show_sources and msg.get("sources"):
         render_sources(msg["sources"])
@@ -437,9 +474,18 @@ def render_assistant(msg: dict, latest: bool = False) -> None:
 
 def error_record(exc: Exception) -> dict:
     """Turn a provider failure into a message a visitor can act on."""
+    if isinstance(exc, rag.RateLimited) and rag.is_daily_limit(exc):
+        wait = rag.retry_after_seconds(exc)
+        when = f"about {max(1, round(wait / 60))} minutes" if wait else "a few hours"
+        return {
+            "label": "Daily free limit reached",
+            "content": (
+                "The free Groq tier caps how much this app can answer each day, and "
+                f"today's allowance is used up. It refills gradually: try again in {when}."
+            ),
+        }
     if isinstance(exc, rag.RateLimited):
-        # The binding limit is tokens-per-minute, not a daily quota, so this
-        # clears on its own in under a minute.  Say that, and say how long.
+        # A per-minute cap: it clears on its own within a minute.
         wait = rag.retry_after_seconds(exc)
         when = f"about {wait:.0f} seconds" if wait else "under a minute"
         return {
@@ -468,6 +514,184 @@ def error_record(exc: Exception) -> dict:
     }
 
 
+def render_disclaimer() -> None:
+    st.markdown(
+        '<div class="cb-disclaimer">Unofficial project, not affiliated with Thapar Institute. '
+        "Answers are generated from indexed documents and may be incomplete or out of date "
+        "&mdash; verify fees, dates and deadlines with the relevant office.</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def render_map_view() -> None:
+    import pandas as pd
+    import plotly.graph_objects as go
+
+    data = get_places(PLACES_PATH)
+    view = st.radio(
+        "Map", tuple(ui.MAP_VIEWS), horizontal=True, key="map_view", label_visibility="collapsed"
+    )
+    spec = ui.MAP_VIEWS[view]
+    rows = ui.map_rows(data, view)
+    if not rows:
+        st.info("No map data found in assets/map_places.json.")
+        return
+    lat, lon = ui.map_center(rows, data, view)
+    df = pd.DataFrame(rows)
+    df["note"] = df["note"].fillna("").replace("", "-")
+
+    # Plotly's mapbox traces render free CARTO basemap tiles without a token,
+    # which Streamlit 1.35's pydeck element cannot.  One trace per legend
+    # group, in slot order, so a group keeps its colour and the legend can
+    # toggle it.
+    fig = go.Figure()
+    for group, color in zip(spec["groups"], ui.MAP_COLORS):
+        sub = df[df["group"] == group]
+        if sub.empty:
+            continue
+        # A ring in the basemap colour keeps overlapping pins apart.
+        fig.add_trace(
+            go.Scattermapbox(
+                lat=sub["lat"],
+                lon=sub["lon"],
+                mode="markers",
+                marker={"size": 15, "color": "#0e0e0e"},
+                hoverinfo="skip",
+                showlegend=False,
+                legendgroup=group,
+            )
+        )
+        fig.add_trace(
+            go.Scattermapbox(
+                lat=sub["lat"],
+                lon=sub["lon"],
+                mode="markers+text" if spec["labels"] else "markers",
+                marker={"size": 11, "color": "rgb({},{},{})".format(*color)},
+                text=sub["name"],
+                textposition="top center",
+                textfont={"color": "#f0efec", "size": 12},
+                customdata=sub[["group", "km_from_campus", "note"]].values,
+                hovertemplate=(
+                    "<b>%{text}</b><br>%{customdata[0]} · %{customdata[1]} km from campus"
+                    "<br>%{customdata[2]}<extra></extra>"
+                ),
+                name=f"{group} ({len(sub)})",
+                legendgroup=group,
+            )
+        )
+    fig.update_layout(
+        mapbox={
+            "style": "carto-darkmatter",
+            "center": {"lat": lat, "lon": lon},
+            "zoom": spec["zoom"],
+        },
+        margin={"l": 0, "r": 0, "t": 0, "b": 0},
+        height=540,
+        paper_bgcolor="rgba(0,0,0,0)",
+        font={"family": "IBM Plex Sans, sans-serif", "color": "#f5f5f7"},
+        legend={
+            "orientation": "h",
+            "x": 0.01,
+            "y": 0.01,
+            "xanchor": "left",
+            "yanchor": "bottom",
+            "bgcolor": "rgba(14,14,18,0.86)",
+            "bordercolor": "rgba(255,255,255,0.10)",
+            "borderwidth": 1,
+            "font": {"size": 12},
+        },
+        hoverlabel={
+            "bgcolor": "#15151b",
+            "bordercolor": "rgba(255,255,255,0.18)",
+            "font": {"color": "#f5f5f7", "size": 12},
+        },
+    )
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        config={
+            "scrollZoom": True,
+            "displaylogo": False,
+            "modeBarButtonsToRemove": ["select2d", "lasso2d"],
+        },
+    )
+    st.markdown(
+        '<div class="cb-map-credit">Hover a pin for details; click a legend entry to hide '
+        f"that group. {html.escape(data.get('attribution', ''))} Basemap (c) CARTO. "
+        "Distances are straight-line.</div>",
+        unsafe_allow_html=True,
+    )
+
+    st.markdown('<div class="cb-fu-head">Ask CollegeBot</div>', unsafe_allow_html=True)
+    cols = st.columns(len(ui.MAP_QUESTIONS[view]))
+    for j, q in enumerate(ui.MAP_QUESTIONS[view]):
+        cols[j].button(q, key=f"mapq_{view}_{j}", on_click=ask, args=(q,), use_container_width=True)
+
+    with st.expander(f"All {len(df)} places in this view"):
+        st.dataframe(
+            df[["name", "group", "km_from_campus", "note", "ref"]],
+            hide_index=True,
+            use_container_width=True,
+            column_config={
+                "name": "Place",
+                "group": "Group",
+                "km_from_campus": st.column_config.NumberColumn("From campus", format="%.1f km"),
+                "note": "About",
+                "ref": st.column_config.LinkColumn("Source"),
+            },
+        )
+
+
+if on_map:
+    render_map_view()
+    render_disclaimer()
+    st.stop()
+
+
+# ------------------------------------------------------------------
+# Knowledge base (the chat view only: the map does not need the index)
+# ------------------------------------------------------------------
+store, store_error = None, None
+try:
+    with st.spinner(
+        "Loading the knowledge base. The first visit after a quiet spell takes "
+        "about half a minute while the search index warms up."
+    ):
+        store = get_store(FAISS_PATH)
+except Exception as exc:  # noqa: BLE001 - surfaced to the user below
+    store_error = str(exc)
+
+healthy = store is not None and bool(models)
+
+if healthy:
+    status_slot.markdown(
+        '<span class="cb-pill cb-pill-ok"><span class="cb-dot"></span>Online</span>',
+        unsafe_allow_html=True,
+    )
+else:
+    status_slot.markdown(
+        '<span class="cb-pill cb-pill-down"><span class="cb-dot"></span>Unavailable</span>',
+        unsafe_allow_html=True,
+    )
+
+if store_error:
+    st.markdown(
+        '<div class="cb-notice cb-notice-error"><span class="cb-notice-icon">◆</span><div>'
+        '<span class="cb-notice-label">Knowledge base unavailable</span>'
+        f"{html.escape(store_error)}</div></div>",
+        unsafe_allow_html=True,
+    )
+elif not models:
+    st.markdown(
+        '<div class="cb-notice cb-notice-refusal"><span class="cb-notice-icon">◇</span><div>'
+        '<span class="cb-notice-label">Setup needed</span>'
+        "No language model is configured, so questions are switched off. Add a free "
+        "GROQ_API_KEY (console.groq.com/keys) to .env, or to this app's Secrets on "
+        "Streamlit Cloud, then reload.</div></div>",
+        unsafe_allow_html=True,
+    )
+
+
 # ------------------------------------------------------------------
 # Input (pinned to the bottom of the page wherever it is called)
 # ------------------------------------------------------------------
@@ -482,45 +706,69 @@ st.session_state.pending = None
 if not st.session_state.messages and not question:
     stats = []
     if kb["n_files"]:
-        stats.append((f"{kb['n_files']}", "source documents"))
+        stats.append((f"{kb['n_files']}", "Source documents"))
     if kb["n_chunks"]:
-        stats.append((f"{kb['n_chunks']:,}", "indexed passages"))
+        stats.append((f"{kb['n_chunks']:,}", "Indexed passages"))
     if kb["built"]:
-        stats.append((kb["built"], "index built"))
+        stats.append((kb["built"], "Index built"))
     stat_html = "".join(
         f'<div class="cb-stat"><b>{html.escape(v)}</b><span>{html.escape(lbl)}</span></div>'
         for v, lbl in stats
     )
+    n_docs = kb["n_files"] or "its"
     st.markdown(
         '<div class="cb-hero">'
-        '<div class="cb-eyebrow">Thapar Institute of Engineering &amp; Technology</div>'
-        '<div class="cb-hero-title">What would you like to know?</div>'
-        '<div class="cb-hero-sub">Answers come only from official documents and show '
-        "their sources. When the documents do not cover a question, CollegeBot says so "
-        "instead of guessing.</div>"
+        '<div class="cb-eyebrow">Thapar Institute of Engineering &amp; Technology, Patiala</div>'
+        '<div class="cb-hero-title">Ask about Thapar Institute</div>'
+        '<div class="cb-hero-sub">Admissions, fees, hostels, food, safety and places around '
+        f"Patiala, answered from {n_docs} source documents with the sources shown. When the "
+        "documents do not cover a question, CollegeBot says so instead of guessing.</div>"
         f'<div class="cb-stats">{stat_html}</div>'
         "</div>",
         unsafe_allow_html=True,
     )
-    if healthy:
-        for row in range(0, len(ui.TOPICS), 3):
-            cols = st.columns(3)
-            for col, topic in zip(cols, ui.TOPICS[row : row + 3]):
-                with col, st.container(border=True):
-                    st.markdown(
-                        f'<div class="cb-topic-title">{html.escape(topic.title)}</div>'
-                        f'<div class="cb-topic-blurb">{html.escape(topic.blurb)}</div>',
-                        unsafe_allow_html=True,
-                    )
-                    for j, q in enumerate(topic.questions[:2]):
-                        st.button(
-                            q,
-                            key=f"topic_{topic.key}_{j}",
-                            on_click=ask,
-                            args=(q,),
-                            use_container_width=True,
-                        )
 
+    def topic_card(topic) -> None:
+        with st.container(border=True):
+            st.markdown(
+                f'<div class="cb-topic-title">{html.escape(topic.title)}</div>'
+                f'<div class="cb-topic-blurb">{html.escape(topic.blurb)}</div>',
+                unsafe_allow_html=True,
+            )
+            for j, q in enumerate(topic.questions[:2]):
+                st.button(
+                    q,
+                    key=f"topic_{topic.key}_{j}",
+                    on_click=ask,
+                    args=(q,),
+                    use_container_width=True,
+                )
+
+    def card_grid(topics) -> None:
+        for row in range(0, len(topics), 3):
+            cols = st.columns(3)
+            for col, topic in zip(cols, topics[row : row + 3]):
+                with col:
+                    topic_card(topic)
+
+    if healthy:
+        st.markdown('<div class="cb-audience-head">Who is asking?</div>', unsafe_allow_html=True)
+        audience = st.radio(
+            "Who is asking?",
+            tuple(ui.AUDIENCES),
+            horizontal=True,
+            key="audience",
+            label_visibility="collapsed",
+        )
+        lead, rest = ui.topics_for(audience)
+        card_grid(lead)
+        if rest:
+            with st.expander(f"More topics: {', '.join(t.title for t in rest)}"):
+                card_grid(rest)
+        st.markdown(
+            '<div class="cb-more-hint">Pick a question to start, or type your own below.</div>',
+            unsafe_allow_html=True,
+        )
 
 # ------------------------------------------------------------------
 # History
@@ -529,7 +777,7 @@ messages = st.session_state.messages
 for i, msg in enumerate(messages):
     if msg["role"] == "user":
         with st.chat_message("user"):
-            st.markdown(msg["content"])
+            render_user(msg)
     else:
         with st.chat_message("assistant"):
             render_assistant(msg, latest=(i == len(messages) - 1 and not question))
@@ -539,49 +787,90 @@ for i, msg in enumerate(messages):
 # Generation
 # ------------------------------------------------------------------
 if question and healthy:
-    # Error turns are shown to the visitor but never fed back to the model.
-    history = [m for m in messages if m.get("kind") != "error"]
-    messages.append({"role": "user", "content": question})
+    # Only answered turns are fed back to the model: errors, safety blocks and
+    # the questions that caused them stay out of the next prompt.
+    history = ui.history_for_model(messages)
+    # Personal data is removed before the question is stored, searched, sent
+    # to the model or exported.
+    shown, redacted = safety.redact_personal_data(question.strip())
+    user_msg = {"role": "user", "content": shown, "redacted": list(redacted)}
+    messages.append(user_msg)
 
     with st.chat_message("user"):
-        st.markdown(question)
+        render_user(user_msg)
 
     with st.chat_message("assistant"):
-        record = {"role": "assistant", "model": model_label, "question": question, "id": new_id()}
+        record = {"role": "assistant", "model": model_label, "question": shown, "id": new_id()}
         t0 = time.time()
         try:
-            with st.spinner(f"Searching {store.ntotal:,} passages..."):
-                llm = get_llm(model_choice, temperature)
-                docs = rag.retrieve(store, rag.build_retrieval_query(question, history))
-                prompt = rag.build_prompt(question, docs, history)
+            # Layers 1 and 2: rules, then the Prompt Guard model.
+            with st.spinner("Reading your question..."):
+                verdict = safety.screen_question(question, use_model=True)
 
-            answer = st.write_stream(rag.stream_answer(llm, prompt))
-            answer = (answer or "").strip()
-            latency = time.time() - t0
-
-            if is_refusal(answer) or not answer:
+            if not verdict.allowed:
                 record.update(
-                    kind="refusal",
-                    content=answer or REFUSAL_TEXT,
-                    sources=[],
-                    n_sources=len(docs),
-                    latency=latency,
+                    kind="support" if verdict.action == "support" else "blocked",
+                    label=verdict.label,
+                    content=verdict.message,
                 )
-                # The streamed text is already painted as a plain answer.  Store
-                # the record first, then rerun so history repaints it with the
-                # refusal treatment -- an honest "I don't know" must not look
-                # like an answer.  Appending BEFORE the rerun matters:
-                # st.rerun() raises immediately, so the append at the end of
-                # this block would never execute and the turn would be lost.
                 messages.append(record)
-                st.rerun()
+                render_assistant(record)
             else:
+                with st.spinner(f"Searching {store.ntotal:,} passages..."):
+                    docs = rag.retrieve(store, rag.build_retrieval_query(verdict.text, history))
+                    # Layer 3: drop passages that try to give instructions.
+                    docs = safety.filter_passages(docs)
+                    prompt = rag.build_prompt(verdict.text, docs, history)
+
+                # The primary model first; a labelled fallback only when its
+                # free-tier limit is spent (limits are per model).
+                chain = [model_choice] + fallback_choices(model_choice)
+                streamed, used = None, model_choice
+                for n, choice in enumerate(chain):
+                    try:
+                        llm = get_llm(choice, temperature)
+                        streamed = st.write_stream(rag.stream_answer(llm, prompt))
+                        used = choice
+                        break
+                    except rag.RateLimited:
+                        if n + 1 == len(chain):
+                            raise
+                        rag.log.warning(
+                            "rate limited on %s, falling back to %s", choice, chain[n + 1]
+                        )
+                if used != model_choice:
+                    record["model"] = LABELS.get(used, used)
+                    record["fallback_note"] = (
+                        f"Answered by {LABELS.get(used, used)}: the free limit for "
+                        f"{model_label} is used up for now."
+                    )
+                # Layer 4: prompt leaks and contact details not in the sources.
+                checked = safety.screen_answer((streamed or "").strip(), docs)
+                answer = checked.text
+                latency = time.time() - t0
+
+                if is_refusal(answer) or not answer:
+                    record.update(
+                        kind="refusal",
+                        content=answer or REFUSAL_TEXT,
+                        sources=[],
+                        n_sources=len(docs),
+                        latency=latency,
+                    )
+                    # The streamed text is already painted as a plain answer.
+                    # Store the record first, then rerun so history repaints it
+                    # with the refusal treatment -- an honest "I don't know"
+                    # must not look like an answer.  Appending BEFORE the rerun
+                    # matters: st.rerun() raises immediately.
+                    messages.append(record)
+                    st.rerun()
+
                 cards = rag.source_cards(docs)
                 scores = {}
                 if show_metrics:
                     from evaluation.quick_score import quick_evaluate
 
-                    scores = quick_evaluate(question, answer, docs)
+                    scores = quick_evaluate(verdict.text, answer, docs)
 
                 record.update(
                     kind="answer",
@@ -591,9 +880,22 @@ if question and healthy:
                     scores=scores,
                     latency=latency,
                 )
+                if checked.changed:
+                    record["safety_note"] = (
+                        "The safety filter removed contact details or links that do not "
+                        "appear in the sources."
+                    )
                 # Appended before the action buttons render, so their callbacks
                 # can find this turn on the next run.
                 messages.append(record)
+                if checked.changed:
+                    # The stream already showed what was removed: repaint.
+                    st.rerun()
+                if record.get("fallback_note"):
+                    st.markdown(
+                        f'<div class="cb-redacted">{html.escape(record["fallback_note"])}</div>',
+                        unsafe_allow_html=True,
+                    )
                 if show_sources:
                     render_sources(cards)
                 if show_metrics:
@@ -611,22 +913,16 @@ if question and healthy:
                 messages.append(record)
                 render_assistant(record)
 
-
 # ------------------------------------------------------------------
 # Export (last, so it includes the turn answered in this run)
 # ------------------------------------------------------------------
 if st.session_state.messages:
     export_slot.download_button(
-        "Download conversation",
+        "Download this chat",
         data=ui.conversation_markdown(st.session_state.messages),
         file_name="collegebot-conversation.md",
         mime="text/markdown",
         use_container_width=True,
     )
 
-st.markdown(
-    '<div class="cb-disclaimer">Unofficial project, not affiliated with Thapar Institute. '
-    "Answers are generated from indexed documents and may be incomplete or out of date "
-    "&mdash; verify fees, dates and deadlines with the relevant office.</div>",
-    unsafe_allow_html=True,
-)
+render_disclaimer()

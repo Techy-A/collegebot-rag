@@ -301,14 +301,22 @@ def is_auth_error(err: Exception) -> bool:
 
 # Groq's 429 body states how long to wait, e.g.
 #   "Rate limit reached ... Please try again in 21.9s"
-_RETRY_AFTER_RE = re.compile(r"try again in ([0-9.]+)\s*s", re.IGNORECASE)
+#   "... tokens per day (TPD) ... Please try again in 13m55.92s"
+_RETRY_AFTER_RE = re.compile(r"try again in (?:(\d+)h)?(?:(\d+)m)?(?:([0-9.]+)s)?", re.IGNORECASE)
+
+
+def is_daily_limit(err: Exception) -> bool:
+    """True when the provider's daily quota (tokens or requests per day) is spent."""
+    text = str(err).lower()
+    return "per day" in text or "(tpd)" in text or "(rpd)" in text
 
 
 def retry_after_seconds(err: Exception) -> float | None:
     """The provider's own advice on how long to wait, if it gave any."""
     match = _RETRY_AFTER_RE.search(str(err))
-    if match:
-        return float(match.group(1))
+    if match and any(match.groups()):
+        h, m, s = match.groups()
+        return int(h or 0) * 3600 + int(m or 0) * 60 + float(s or 0)
     headers = getattr(getattr(err, "response", None), "headers", None)
     if headers:
         raw = headers.get("retry-after")
@@ -356,12 +364,18 @@ def stream_answer(
                     yield text
             return
         except Exception as err:  # noqa: BLE001 - provider errors are untyped
-            if started or attempt >= retries or not _is_rate_limit(err):
+            advised = retry_after_seconds(err) if _is_rate_limit(err) else None
+            # A daily cap, or any wait longer than max_wait, will not clear
+            # while the visitor watches a spinner: fail fast so the caller can
+            # fall back to another model or say how long to wait.
+            hopeless = _is_rate_limit(err) and (
+                is_daily_limit(err) or (advised is not None and advised > max_wait)
+            )
+            if started or attempt >= retries or not _is_rate_limit(err) or hopeless:
                 if _is_rate_limit(err):
                     raise RateLimited(str(err)) from err
                 raise
             attempt += 1
-            advised = retry_after_seconds(err)
             wait = min(
                 advised if advised is not None else backoff * (2 ** (attempt - 1)),
                 max_wait,
@@ -377,14 +391,28 @@ def stream_answer(
 
 
 def answer(
-    llm, question: str, store, history: List[Dict] | None = None
+    llm, question: str, store, history: List[Dict] | None = None, use_model_guard: bool = True
 ) -> Tuple[str, List[Document]]:
-    """Non-streaming answer.  Used by the evaluation harness and by tests."""
+    """
+    Non-streaming answer.  Used by the evaluation harness and by tests.
+
+    Runs the same safety layers as the app: question screening (plus the
+    Prompt Guard model when a key is set), passage filtering and answer
+    screening.  A screened-out question returns the safety message and no
+    passages; safety.is_safety_message() recognises it.
+    """
+    import safety
+
     history = history or []
-    docs = retrieve(store, build_retrieval_query(question, history))
-    prompt = build_prompt(question, docs, history)
+    verdict = safety.screen_question(question, use_model=use_model_guard)
+    if not verdict.allowed:
+        return verdict.message, []
+    q = verdict.text
+    docs = safety.filter_passages(retrieve(store, build_retrieval_query(q, history)))
+    prompt = build_prompt(q, docs, history)
     t0 = time.time()
     result = llm.invoke(prompt)
     text = getattr(result, "content", str(result))
+    text = safety.screen_answer(text, docs).text
     log.info("answered chars=%d docs=%d latency=%.2fs", len(text), len(docs), time.time() - t0)
     return text, docs

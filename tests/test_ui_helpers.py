@@ -5,6 +5,7 @@ Offline: no API key, no index, no Streamlit.
 
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -28,24 +29,123 @@ def _passed(record: dict) -> bool:
 # ------------------------------------------------------------------
 # Topics and follow-ups
 # ------------------------------------------------------------------
+def _round7_passes() -> set:
+    """
+    Gold questions that passed in evaluation/round7_report.txt.
+
+    Round 7 is the only run that covers the 18 newer gold questions; its
+    per-question answers were overwritten by a rate-limited re-run, so its
+    printed report is the record: a question passed when it was run and is
+    in neither the false-refusal nor the fact-miss list.  The progress lines
+    cut each question at 52 characters, so asked questions match on that prefix.
+    """
+    text = (ROOT / "evaluation" / "round7_report.txt").read_text(encoding="utf-8")
+    asked = set(re.findall(r"^\s+\[\s*\d+/\d+\] \([^)]+\) (.+?)\s*$", text, re.M))
+    failed = set()
+    for heading in ("FALSE REFUSALS", "FACT MISSES"):
+        block = text.split(heading, 1)[1].split("\n\n", 2)[1]
+        failed |= set(re.findall(r"^\s+- (.+?)\s*$", block, re.M))
+    return {
+        g["question"]
+        for g in GOLD_SET
+        if not g.get("expect_refusal")
+        and g["question"][:52].strip() in asked
+        and g["question"] not in failed
+    }
+
+
 def test_every_suggested_question_passed_the_committed_evaluation():
     # The interface must not invite a question the shipped model gets wrong.
-    # If a re-run of evaluation/ragas_eval.py changes which questions pass,
-    # this fails until TOPICS is brought back in line with the results.
+    # Round 6 (eval_results.json) has per-question answers for the original
+    # 39 questions; round 7's report covers the newer ones.
     results = json.loads((ROOT / "evaluation" / "eval_results.json").read_text(encoding="utf-8"))
     by_question = {r["question"]: r for r in results["results"]}
+    round7 = _round7_passes()
+    suggested = [q for t in ui.TOPICS for q in t.questions]
+    suggested += [q for qs in ui.MAP_QUESTIONS.values() for q in qs]
     failing = [
-        q
-        for t in ui.TOPICS
-        for q in t.questions
-        if not _passed(by_question.get(q, {"error": "missing"}))
+        q for q in suggested if not (_passed(by_question[q]) if q in by_question else q in round7)
     ]
-    assert not failing, f"suggested but not passing in eval_results.json: {failing}"
+    assert not failing, f"suggested but not passing in the committed evaluation: {failing}"
+
+
+def test_round7_report_parses():
+    passes = _round7_passes()
+    assert "Who built Qila Mubarak and when?" in passes
+    assert "Is there a mental health helpline I can call?" not in passes
+    assert "Which companies recruit from Thapar Institute?" not in passes
 
 
 def test_every_topic_card_has_two_questions():
     for topic in ui.TOPICS:
         assert len(topic.questions) >= 2, topic.key
+
+
+def test_every_audience_sees_every_topic_once():
+    keys = {t.key for t in ui.TOPICS}
+    for audience, order in ui.AUDIENCES.items():
+        assert sorted(order) == sorted(keys), audience
+        lead, rest = ui.topics_for(audience)
+        assert len(lead) == ui.LEAD_CARDS
+        assert {t.key for t in lead + rest} == keys
+
+
+def test_audience_changes_which_topics_lead():
+    applying, _ = ui.topics_for("I'm applying")
+    studying, _ = ui.topics_for("I study here")
+    assert applying[0].key == "admissions"
+    assert studying[0].key == "food"
+    assert ui.topics_for("someone else")[0] == ui.TOPICS[: ui.LEAD_CARDS]
+
+
+def test_new_topics_are_detected():
+    assert ui.detect_topic("Where can I eat on campus?").key == "food"
+    assert ui.detect_topic("Which market sells juttis?").key == "patiala"
+    assert ui.detect_topic("How do I contact the anti-ragging cell?").key == "safety"
+
+
+# ------------------------------------------------------------------
+# Map
+# ------------------------------------------------------------------
+def _places():
+    return ui.load_places(str(ROOT / "assets" / "map_places.json"))
+
+
+def test_map_data_has_sourced_coordinates_near_patiala():
+    data = _places()
+    assert len(data["places"]) > 50
+    for p in data["places"]:
+        assert 30.2 < p["lat"] < 30.45 and 76.3 < p["lon"] < 76.55, p["name"]
+        assert p["source"] in ("OpenStreetMap", "Wikipedia"), p["name"]
+        assert p["ref"].startswith("https://"), p["name"]
+    assert "OpenStreetMap" in data["attribution"]
+
+
+def test_every_map_view_has_points_and_at_most_three_groups():
+    data = _places()
+    for view, spec in ui.MAP_VIEWS.items():
+        assert len(spec["groups"]) <= len(ui.MAP_COLORS), view
+        rows = ui.map_rows(data, view)
+        groups = {r["group"] for r in rows}
+        assert groups == set(spec["groups"]), (
+            f"{view}: empty group in {set(spec['groups']) - groups}"
+        )
+
+
+def test_map_colour_follows_the_group_slot():
+    data = _places()
+    rows = ui.map_rows(data, "Food map")
+    on = {tuple(r["color"]) for r in rows if r["group"] == "Food on campus"}
+    near = {tuple(r["color"]) for r in rows if r["group"] == "Food near campus"}
+    assert on == {tuple(ui.MAP_COLORS[0])} and near == {tuple(ui.MAP_COLORS[1])}
+
+
+def test_map_questions_exist_for_every_view():
+    assert set(ui.MAP_QUESTIONS) == set(ui.MAP_VIEWS)
+
+
+def test_map_without_data_is_empty_not_an_error():
+    assert ui.map_rows(ui.load_places("/no/such/file.json"), "Campus") == []
 
 
 def test_every_starter_question_is_in_the_gold_set():

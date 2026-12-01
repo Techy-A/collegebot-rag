@@ -35,8 +35,8 @@
        emerald reserved exclusively for "this is grounded / verified". */
     --champagne     : #D8C9A3;
     --champagne-dim : #8A7F65;
-    --accent        : #7C7CF5;
-    --accent-soft   : rgba(124, 124, 245, 0.14);
+    --accent        : #3987E5;
+    --accent-soft   : rgba(57, 135, 229, 0.14);
     --verified      : #34D399;
     --verified-soft : rgba(52, 211, 153, 0.12);
     --warn          : #FBBF24;
@@ -71,7 +71,7 @@ html, body, [data-testid="stAppViewContainer"] {
     inset: 0;
     pointer-events: none;
     background:
-        radial-gradient(900px 420px at 50% -12%, rgba(124, 124, 245, 0.07), transparent 70%),
+        radial-gradient(900px 420px at 50% -12%, rgba(57, 135, 229, 0.07), transparent 70%),
         radial-gradient(700px 340px at 88% 4%, rgba(216, 201, 163, 0.035), transparent 72%);
     z-index: 0;
 }
@@ -96,11 +96,10 @@ footer, #MainMenu { visibility: hidden; }
 [data-testid="stSidebar"] label,
 [data-testid="stWidgetLabel"] label {
     font-family: var(--f-mono) !important;
-    font-size: 0.66rem !important;
+    font-size: 0.76rem !important;
     font-weight: 500 !important;
     color: var(--text-lo) !important;
-    letter-spacing: 0.13em !important;
-    text-transform: uppercase !important;
+    letter-spacing: 0.02em !important;
 }
 
 /* Sidebar wordmark -- the one place the champagne accent is allowed to lead. */
@@ -117,9 +116,8 @@ footer, #MainMenu { visibility: hidden; }
 }
 .cb-brand-sub {
     font-family: var(--f-mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.19em;
-    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
     color: var(--champagne-dim);
     margin-bottom: 1rem;
 }
@@ -134,10 +132,9 @@ footer, #MainMenu { visibility: hidden; }
     padding: 4px 11px 4px 9px;
     border-radius: 999px;
     font-family: var(--f-mono);
-    font-size: 0.63rem;
+    font-size: 0.7rem;
     font-weight: 500;
     letter-spacing: 0.1em;
-    text-transform: uppercase;
 }
 .cb-pill-ok   { background: var(--verified-soft); color: var(--verified); border: 1px solid rgba(52, 211, 153, 0.28); }
 .cb-pill-down { background: rgba(248, 113, 113, 0.10); color: #F87171; border: 1px solid rgba(248, 113, 113, 0.28); }
@@ -181,9 +178,9 @@ footer, #MainMenu { visibility: hidden; }
     font-size: 0.65rem;
     font-weight: 500;
     letter-spacing: 0.02em;
-    color: #C7C7FB;
+    color: #B7D3F6;
     background: var(--accent-soft);
-    border: 1px solid rgba(124, 124, 245, 0.3);
+    border: 1px solid rgba(57, 135, 229, 0.3);
     white-space: nowrap;
 }
 
@@ -193,9 +190,8 @@ footer, #MainMenu { visibility: hidden; }
 .cb-hero { text-align: center; padding: 1.6rem 0 1.5rem; }
 .cb-eyebrow {
     font-family: var(--f-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.17em;
-    text-transform: uppercase;
+    font-size: 0.76rem;
+    letter-spacing: 0.02em;
     color: var(--champagne);
     opacity: 0.85;
 }
@@ -238,9 +234,8 @@ footer, #MainMenu { visibility: hidden; }
 }
 .cb-stat span {
     font-family: var(--f-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
     color: var(--text-lo);
     margin-top: 2px;
 }
@@ -324,7 +319,6 @@ footer, #MainMenu { visibility: hidden; }
     font-family: var(--f-mono);
     font-size: 0.75rem;
     letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--text-mid);
 }
 
@@ -367,10 +361,9 @@ footer, #MainMenu { visibility: hidden; }
     align-items: center;
     gap: 8px;
     font-family: var(--f-mono);
-    font-size: 0.62rem;
+    font-size: 0.74rem;
     font-weight: 500;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
+    letter-spacing: 0.02em;
     color: var(--text-lo);
     margin: 0.2rem 0 0.5rem;
 }
@@ -482,11 +475,31 @@ footer, #MainMenu { visibility: hidden; }
     border-left: 2px solid #F87171;
     color: #FBC5C5;
 }
+/* Safety filter block: neutral, not alarming -- the system worked. */
+.cb-notice-safety {
+    background: var(--accent-soft);
+    border: 1px solid rgba(57, 135, 229, 0.28);
+    border-left: 2px solid var(--accent);
+    color: #CDE2FB;
+}
+/* Crisis support: calm and warm, never styled as an error. */
+.cb-notice-support {
+    background: var(--verified-soft);
+    border: 1px solid rgba(52, 211, 153, 0.26);
+    border-left: 2px solid var(--verified);
+    color: #CFF5E6;
+}
+.cb-redacted {
+    font-family: var(--f-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+    color: var(--text-lo);
+    margin-top: 0.25rem;
+}
 .cb-notice-label {
     font-family: var(--f-mono);
-    font-size: 0.61rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
     opacity: 0.75;
     display: block;
     margin-bottom: 3px;
@@ -500,8 +513,8 @@ footer, #MainMenu { visibility: hidden; }
     flex-wrap: wrap;
     gap: 0.35rem 1rem;
     font-family: var(--f-mono);
-    font-size: 0.63rem;
-    letter-spacing: 0.06em;
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
     color: var(--text-lo);
     padding-top: 0.7rem;
     margin-top: 0.7rem;
@@ -529,9 +542,8 @@ footer, #MainMenu { visibility: hidden; }
 }
 .cb-metric-l {
     font-family: var(--f-mono);
-    font-size: 0.575rem;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
+    font-size: 0.66rem;
+    letter-spacing: 0.02em;
     color: var(--text-lo);
     margin-top: 3px;
 }
@@ -591,7 +603,52 @@ footer, #MainMenu { visibility: hidden; }
     color: var(--text-hi);
     transform: translateY(-1px);
 }
-.stButton > button:active { transform: translateY(0); }
+/* Buttons step on hover and press on click; the press is felt, not seen as a jump. */
+.stButton > button:active,
+[data-testid="stDownloadButton"] > button:active {
+    transform: translateY(1px) scale(0.99);
+    transition-duration: 0.06s;
+}
+
+/* One visible focus ring for every control a keyboard can reach. */
+.stButton > button:focus-visible,
+[data-testid="stDownloadButton"] > button:focus-visible,
+[data-testid="stExpander"] summary:focus-visible,
+[data-baseweb="select"]:focus-within > div,
+[data-testid="stChatInput"] textarea:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+}
+
+/* Topic cards lift 2px with the pointer. */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.cb-topic-title):not(:has([data-testid="stVerticalBlockBorderWrapper"] .cb-topic-title)) {
+    transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.cb-topic-title):not(:has([data-testid="stVerticalBlockBorderWrapper"] .cb-topic-title)):hover {
+    transform: translateY(-2px);
+}
+
+/* The hero enters once on load. */
+@keyframes cb-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+.cb-hero { animation: cb-enter 0.45s var(--ease) both; }
+
+/* Audience picker above the topic cards */
+.cb-audience-head {
+    font-family: var(--f-mono);
+    font-size: 0.74rem;
+    color: var(--text-lo);
+    margin: 0.4rem 0 0.15rem;
+}
+.cb-more-hint {
+    font-size: 0.76rem;
+    color: var(--text-lo);
+    text-align: center;
+    margin-top: 0.3rem;
+}
 
 [data-baseweb="select"] > div {
     background: var(--surface-1) !important;
@@ -624,18 +681,40 @@ hr, [data-testid="stSidebar"] hr { border-color: var(--line); margin: 1.05rem 0;
 .cb-fb-done {
     font-family: var(--f-mono);
     font-size: 0.64rem;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.02em;
     color: var(--text-lo);
     padding: 0.2rem 0;
 }
 .cb-fu-head {
     font-family: var(--f-mono);
-    font-size: 0.62rem;
+    font-size: 0.74rem;
     font-weight: 500;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
+    letter-spacing: 0.02em;
     color: var(--text-lo);
     margin: 0.5rem 0 0.1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Map view
+   -------------------------------------------------------------------------- */
+[data-testid="stPlotlyChart"] {
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+}
+.cb-map-credit {
+    font-size: 0.68rem;
+    color: var(--text-lo);
+    margin: 0.55rem 0 0.4rem;
+}
+
+/* View switch at the top of the sidebar */
+[data-testid="stSidebar"] [role="radiogroup"] { gap: 0.15rem; }
+[data-testid="stSidebar"] [role="radiogroup"] label p {
+    font-size: 0.85rem !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    font-family: var(--f-sans) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -715,4 +794,9 @@ hr, [data-testid="stSidebar"] hr { border-color: var(--line); margin: 1.05rem 0;
     .cb-hero-title { font-size: 1.55rem; }
     .cb-stat { padding: 0.5rem 0.9rem; }
     .cb-metric { flex-basis: 100%; }
+    /* Phones: every control at least 44px tall. */
+    .stButton > button,
+    [data-testid="stDownloadButton"] > button,
+    [data-testid="stChatMessage"] .stButton > button { min-height: 44px; }
+    [role="radiogroup"] label { min-height: 44px; align-items: center; }
 }

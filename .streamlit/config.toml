@@ -5,7 +5,7 @@
 
 [theme]
 base            = "dark"
-primaryColor    = "#7C7CF5"
+primaryColor    = "#3987E5"
 backgroundColor = "#09090B"
 secondaryBackgroundColor = "#18181B"
 textColor       = "#FAFAFA"

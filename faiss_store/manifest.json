@@ -1,10 +1,10 @@
 {
-  "built_at": "2026-07-30T16:59:00",
+  "built_at": "2026-12-01T15:22:25",
   "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
   "chunk_size": 800,
   "chunk_overlap": 150,
-  "n_documents": 727,
-  "n_chunks": 2185,
+  "n_documents": 730,
+  "n_chunks": 2210,
   "files": {
     "AC ODD 2025-26_UG-II, III, IV, PG.pdf": {
       "sections": 1,
@@ -33,6 +33,10 @@
       "sections": 1,
       "effective_year": 2025
     },
+    "fee-structure-2026.pdf": {
+      "sections": 1,
+      "effective_year": 2026
+    },
     "HOSTEL FACILITIES (1).pdf": {
       "sections": 2
     },
@@ -42,6 +46,9 @@
     "Liberal_Arts_and_Sciences_Prospectus.pdf": {
       "sections": 10
     },
+    "patiala_places_markets_and_locality.txt": {
+      "sections": 1
+    },
     "SSR_NAAC_2018_FINALnew.pdf": {
       "sections": 117,
       "effective_year": 2018
@@ -49,20 +56,13 @@
     "THAPAR-TRINITY 22 PROSPECTUS.pdf": {
       "sections": 9
     },
-    "TICC Annual Report.pdf": {
-      "sections": 231
-    },
-    "TUITION FEE AND OTHER DUES.pdf": {
-      "sections": 5
-    },
-    "fee-structure-2026.pdf": {
-      "sections": 1,
-      "effective_year": 2026
-    },
     "thapar_academics_and_programs.txt": {
       "sections": 1
     },
     "thapar_admissions.txt": {
+      "sections": 1
+    },
+    "thapar_campus_map_and_food.txt": {
       "sections": 1
     },
     "thapar_fees_and_scholarships.txt": {
@@ -80,8 +80,17 @@
     "thapar_research_and_innovation.txt": {
       "sections": 1
     },
+    "thapar_safety_and_emergency_help.txt": {
+      "sections": 1
+    },
     "thapar_student_life_and_contact.txt": {
       "sections": 1
+    },
+    "TICC Annual Report.pdf": {
+      "sections": 231
+    },
+    "TUITION FEE AND OTHER DUES.pdf": {
+      "sections": 5
     }
   }
 }

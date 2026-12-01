@@ -336,12 +336,16 @@ def test_retry_honours_provider_advice_over_backoff(monkeypatch):
     assert waits == [pytest.approx(12.5)]
 
 
-def test_retry_wait_is_capped(monkeypatch):
+def test_a_wait_beyond_the_cap_fails_fast_instead_of_sleeping(monkeypatch):
+    # Previously the 900s advice was capped to a 65s sleep and retried, which
+    # kept the visitor on a spinner for a limit that would not clear.  Now it
+    # raises at once so the app can fall back or say how long to wait.
     waits = []
     monkeypatch.setattr(rag.time, "sleep", lambda s: waits.append(s))
     llm = _StubLLM(["ok"], fail_times=1, error="429 rate limit. Please try again in 900s")
-    list(rag.stream_answer(llm, "p", max_wait=65.0))
-    assert waits == [65.0]
+    with pytest.raises(rag.RateLimited):
+        list(rag.stream_answer(llm, "p", max_wait=65.0))
+    assert waits == []
 
 
 def test_retry_falls_back_to_exponential_backoff(monkeypatch):

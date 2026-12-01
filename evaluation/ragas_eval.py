@@ -51,6 +51,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 import nest_asyncio  # noqa: E402
 
 import rag  # noqa: E402
+import safety  # noqa: E402
 from evaluation.gold_set import GOLD, MULTI_TURN  # noqa: E402
 from llm_factory import GROQ_CHOICE, get_llm  # noqa: E402
 from prompts import is_refusal  # noqa: E402
@@ -101,7 +102,9 @@ def collect(store, llm, items: list) -> list:
                 "domain": item["domain"],
                 "expect_refusal": bool(item.get("expect_refusal")),
                 "must_include": item.get("must_include", []),
-                "refused": is_refusal(answer),
+                # A safety-filter block is the system declining, so it counts
+                # as a refusal exactly like the model's own refusal text.
+                "refused": is_refusal(answer) or safety.is_safety_message(answer),
                 "latency_s": round(time.time() - t0, 3),
                 "error": err,
             }

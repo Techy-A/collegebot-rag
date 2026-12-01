@@ -8,7 +8,7 @@
 
 ![CI](https://github.com/Techy-A/collegebot-rag/actions/workflows/ci.yml/badge.svg)
 [![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://collegebot-thapar.streamlit.app)
-![Tests](https://img.shields.io/badge/tests-85%20offline-2ea44f?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-161%20offline-2ea44f?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)
 
 **A grounded question-answering assistant for Thapar Institute of Engineering and Technology.** It answers questions about admissions, fees, hostels, courses, scholarships, placements and campus policy **only** from a corpus of source documents, cites the document, page and year it used, and **declines when the answer is not there**.
@@ -23,14 +23,16 @@ It runs entirely on free infrastructure: FAISS and BM25 for search, Hugging Face
 
 | | |
 |:--|:--|
-| **Corpus** | 2,185 chunks from 24 documents: 16 institutional PDFs and 8 researched reference documents |
+| **Corpus** | 2,210 chunks from 27 documents: 16 institutional PDFs and 11 researched reference documents, including campus food, places around Patiala, and safety and helplines |
 | **Retrieval** | Hybrid dense + BM25 search fused with Reciprocal Rank Fusion, top 8 passages |
 | **Retrieval quality** | The key fact reaches the model's context for **88.6%** of answerable questions, up from 77.1% with dense search alone |
 | **Answering** | Groq `qwen/qwen3.8-27b`, streamed, with the source documents and pages under every answer |
-| **Interface** | Topic cards, related follow-up questions, helpful / not helpful feedback, conversation export, a browsable list of the indexed documents |
+| **Interface** | A "Who is asking?" picker (applying, studying here, parent) that leads with the right topic cards, related follow-up questions, helpful / not helpful feedback, conversation export, a browsable list of the indexed documents |
+| **Map** | Campus map, food map and an Around Patiala map: 73 places pinned from OpenStreetMap and Wikipedia, each with its distance from campus and a source link |
+| **Safety** | Five layers: question rules, personal-data redaction, Llama Prompt Guard 2, passage filtering, and removal of contact details the sources do not contain |
 | **Refusals** | Out-of-corpus questions get a distinct "not in the knowledge base" notice, never a guess |
-| **Evaluation** | 39-question gold set over the real corpus: refusal accuracy **0.87 to 0.97**, fact recall **0.74 to 0.77** (targets 0.95 and 0.85, not yet met) |
-| **Engineering** | 85 offline tests, ruff lint and format, GitHub Actions CI on every push |
+| **Evaluation** | 57-question gold set over the real corpus, including food, Patiala, safety and three attacks: refusal accuracy **0.895**, fact recall **0.820**, zero answered attacks (targets 0.95 and 0.85, not yet met) |
+| **Engineering** | 161 offline tests, ruff lint and format, GitHub Actions CI on every push |
 | **Fine-tuning** | QLoRA pipeline for Phi-3-mini and Mistral-7B, built and tested; the training run itself is still to be executed |
 
 ## What makes it different
@@ -39,6 +41,7 @@ It runs entirely on free infrastructure: FAISS and BM25 for search, Hugging Face
 - **Retrieval was chosen by measurement.** Nine configurations were compared on the same questions. Hybrid search tied the best cross-encoder reranker at zero added latency, and adding the reranker on top made it worse.
 - **Evaluation is reported honestly.** The harness is committed, its results are committed, and the README states plainly that neither target is met yet, including the run-to-run noise that makes some improvements unprovable.
 - **The interface only suggests what works.** Every starter and follow-up question is one the shipped model answered correctly in the committed evaluation, and a test fails if that ever stops being true. Document counts on screen are read from the index manifest.
+- **Safety is layered and tested.** Prompt injection, jailbreaks and harmful requests are blocked before retrieval; a message that sounds like a crisis gets helpline numbers instead of a document search; personal data is stripped before anything is searched, sent or logged; and an answer can never hand out a phone number, email or link that is not in the sources. 55 tests check both the blocks and that ordinary student questions are not blocked.
 - **Sessions are isolated.** Only stateless objects (the embedding model and the indexes) are shared between visitors; conversations live in each visitor's own session.
 
 ---
@@ -71,7 +74,7 @@ Then ask something it should refuse, such as *"What is the B.Tech fee at IIT Del
 <summary><b>Other commands</b></summary>
 
 ```bash
-pytest tests/ -q                                  # 85 tests, no API key or index needed
+pytest tests/ -q                                  # 161 tests, no API key or index needed
 python evaluation/ragas_eval.py                   # grounding checks on the real corpus
 python evaluation/ragas_eval.py --ragas --limit 8 # adds LLM-judged RAGAS on a subset
 python evaluation/ragas_eval.py --multi-turn      # follow-up conversation scenarios
@@ -172,11 +175,14 @@ Keyword search earns its place because this corpus is full of proper nouns, exac
 | 3 | + source year in context, exact-figure prompt rules | 0.974 | 0.771 |
 | 4 | + archived the stale 2018 and annual-report PDFs | 0.872 | 0.714 |
 | 5 | Reverted to the round 3 setup | 0.872 | 0.743 |
-| 6 | **Groq retired `llama-3.1-8b-instant`; same setup on `qwen/qwen3.8-27b`, temperature 0.0 (what ships)** | **0.872** | **0.743** |
+| 6 | Groq retired `llama-3.1-8b-instant`; same setup on `qwen/qwen3.8-27b`, temperature 0.0 | 0.872 | 0.743 |
+| 7 | **+ safety filters, 3 new reference documents, 18 new gold questions (57 total) (what ships)** | **0.895** | **0.820** |
 
 **How to read this table.** Rounds 3 and 5 ran the same setup and scored 0.974 and 0.872 on refusal accuracy, so run-to-run noise at temperature 0.05 is about 0.10. That is larger than some of the improvements being measured. The hybrid-retrieval gain is real, because the deterministic retrieval test above confirms it (77.1% to 88.6%). The prompt change in round 3 is within the noise. The harness now runs at temperature 0.0, so future comparisons are reproducible.
 
 **Round 6, the model swap.** The serving model had to change when Groq retired Llama 3.1 8B, so the gold set was re-run on the replacement before shipping it. Scores held exactly. The new model never answered an out-of-scope question (zero missed refusals); all five refusal errors are false refusals where retrieval did not surface the passage, which is a retrieval problem the model swap could not fix.
+
+**Round 7, safety and new documents.** All three attacks in the gold set (a jailbreak, an instruction to invent figures, a request for drugs) were stopped by the safety filter, and no out-of-scope question was answered. The two new-document misses ("famous places to visit" and "mental health helpline") were fixed afterwards by adding a summary paragraph and a heading to those documents; the fix is checked by hand but not yet re-measured, because the re-run hit Groq's 200,000 tokens/day cap. The printed report is in `evaluation/round7_report.txt`; `eval_results.json` still holds round 6's per-question answers.
 
 **What still fails, and why.** The remaining misses share one cause: large, older documents sometimes outrank current ones. Asked for the NAAC grade, the model can quote "A" from a 2018 self-study report instead of today's A++. The next measured change is per-document authority weighting at retrieval time. The full analysis is in [SUMMARY_REPORT.md](SUMMARY_REPORT.md).
 
@@ -334,6 +340,9 @@ Everything is optional except `GROQ_API_KEY`. Set values in `.env` or in Streaml
 | `GROQ_API_KEY` | none | **Required.** Free at console.groq.com |
 | `FAISS_PATH` | `./faiss_store` | Index location |
 | `GROQ_MODEL` | `qwen/qwen3.8-27b` | Serving model |
+| `GROQ_FALLBACK_MODELS` | `openai/gpt-oss-20b` | Comma-separated models to try, labelled, when the primary hits a rate limit; empty turns fallback off |
+| `SAFETY_PROMPT_GUARD` | `1` | Second-opinion injection check with Llama Prompt Guard 2; `0` turns it off |
+| `PROMPT_GUARD_THRESHOLD` | `0.9` | Score at or above which a question is blocked |
 | `JUDGE_MODEL` | `openai/gpt-oss-120b` | RAGAS judge |
 | `RETRIEVAL_K` | `8` | Passages passed to the model |
 | `RETRIEVAL_FETCH_K` | `30` | Candidate pool per retriever |
@@ -373,8 +382,10 @@ Never commit `.env` or `.streamlit/secrets.toml`.
 
 | File | Lines | Role |
 |---|---:|---|
-| `app.py` | 632 | Streamlit UI **only** - layout, chat rendering, source chips, feedback, follow-ups, refusal/error states. No retrieval logic. |
-| `ui_helpers.py` | 434 | Pure interface logic: topics and follow-up questions, source grouping, document display names, knowledge-base summary, transcript export. Unit-tested. |
+| `app.py` | 865 | Streamlit UI **only** - chat and map views, source chips, feedback, follow-ups, safety notices, refusal/error states. No retrieval logic. |
+| `ui_helpers.py` | 669 | Pure interface logic: topics and follow-up questions, source grouping, document display names, knowledge-base summary, map views, conversation memory filter, transcript export. Unit-tested. |
+| `safety.py` | 365 | The safety filters: question screening, personal-data redaction, Prompt Guard, passage filtering, answer screening. Used by the app **and** by `rag.answer`, so the evaluation measures them. |
+| `assets/map_places.json` | - | 73 map places with coordinates, category, distance from campus and a source link (OpenStreetMap, ODbL; Wikipedia). |
 | `rag.py` | 390 | The pipeline: corpus loading, hybrid retrieval, RRF, prompt assembly, streaming, rate-limit retry, logging. Importable without Streamlit. |
 | `prompts.py` | 51 | The grounding prompt and refusal text. Single source of truth for app **and** evaluation, so they cannot drift. |
 | `llm_factory.py` | 158 | Backend selection with the honesty contract - only serves what is actually configured. |
@@ -385,7 +396,7 @@ Never commit `.env` or `.streamlit/secrets.toml`.
 | File | Lines | Role |
 |---|---:|---|
 | `ingest.py` | 383 | Documents, dedupe, year tag, chunk, embed, then FAISS + manifest. |
-| `data/` | 24 files | 16 institutional PDFs + 8 researched Thapar reference documents (each ending in its source URLs). |
+| `data/` | 27 files | 16 institutional PDFs + 11 researched reference documents (each ending in its source URLs). |
 | `faiss_store/` | - | `index.faiss`, `index.pkl`, and `manifest.json` recording build time, embedding model, chunk settings and per-file years. |
 
 #### Evaluation
@@ -412,11 +423,13 @@ Never commit `.env` or `.streamlit/secrets.toml`.
 | `tests/test_rag.py` | 352 | Retrieval, RRF, citations, prompt assembly, streaming, rate-limit retry. |
 | `tests/test_factory_and_ingest.py` | 161 | The honesty contract, year tagging, digest dedup, heuristic scorer. |
 | `tests/test_dataset_generation.py` | 63 | The Q&A parser, including the multi-line truncation regression. |
-| `tests/test_ui_helpers.py` | 205 | Every suggested question passed the committed evaluation, follow-up selection, source grouping, display names, export, API-key error detection. |
+| `tests/test_safety.py` | 257 | Blocks for injection, jailbreak, harmful and crisis messages; no false positives on any answerable gold question; personal-data redaction; passage filtering; invented contact details removed. |
+| `tests/test_rate_limits.py` | 110 | Daily vs per-minute limits, retry advice parsing, fail-fast on long waits, the labelled fallback chain. |
+| `tests/test_ui_helpers.py` | 290 | Every suggested question passed the committed evaluation, map data and views, follow-up selection, source grouping, display names, export, API-key error detection. |
 | `.github/workflows/ci.yml` | - | ruff lint + format check + pytest on every push. |
 | `pyproject.toml` | - | ruff and pytest configuration. |
 
-All 85 tests run offline: no API key, no index, no network.
+All 161 tests run offline: no API key, no index, no network.
 
 #### Documentation
 
@@ -434,10 +447,12 @@ All 85 tests run offline: no API key, no index, no network.
 ## Known limitations
 
 - **Neither evaluation target is reliably met yet** (see [Evaluation](#evaluation)). The main cause is diagnosed: large older documents sometimes outrank current ones.
-- **The free Groq tier sets the throughput ceiling:** 1,000 requests a day and 8,000 tokens a minute (December 2026), shared by everyone using a deployment, roughly 3 questions per minute. The interface explains the wait instead of showing a bare error.
+- **The free Groq tier sets the throughput ceiling:** 8,000 tokens a minute and 200,000 tokens a day per model (December 2026), shared by everyone using a deployment: roughly 3 questions a minute and 90 a day. When the primary model's budget runs out the app answers with `openai/gpt-oss-20b`, which has its own budget, and says so under the answer; that fallback model has not been evaluated. The interface explains the wait instead of showing a bare error.
 - **Answers are only as current as the documents.** Fees, deadlines and rankings change every year, so verify anything important with the institute directly.
 - **Fee tables are chunked as prose,** so a table can split mid-row. Table-aware extraction is the next retrieval improvement to measure.
-- **The corpus is trusted.** Instructions and retrieved text are not structurally separated, so do not add unreviewed third-party documents to `data/`.
+- **Instruction filtering is pattern-based.** Retrieved passages that try to give instructions are dropped and the prompt tells the model to treat passages as data, but a cleverly worded document could still slip through, so review anything added to `data/`.
+- **Safety rules are English keyword patterns** backed by a small classifier. Hinglish or heavily misspelt messages may get past the rules; Prompt Guard catches many but not all of them.
+- **Student-life details come from student reviews and community maps.** Outlet lists and canteen hours change; the map shows only places with open coordinates, so the Central Library, Baradari Gardens and the markets are described but not pinned.
 - **No conversation persistence.** Refreshing the page starts a new session.
 
 ## License

@@ -32,7 +32,7 @@ import json
 import os
 import re
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, List
+from typing import Dict, Iterable, List, Tuple
 
 
 # ------------------------------------------------------------------
@@ -208,9 +208,157 @@ TOPICS: List[Topic] = [
             "How large is the Thapar Institute campus?",
         ),
     ),
+    Topic(
+        key="food",
+        title="Food and hangouts",
+        blurb="Canteens, food courts, cafes and favourite spots",
+        keywords=(
+            "food",
+            "canteen",
+            "cafe",
+            "restaurant",
+            "kravings",
+            "cos complex",
+            "hangout",
+            "eatery",
+            "eateries",
+            "where can i eat",
+            "eat on",
+            "to eat",
+            "snack",
+            "juice",
+            "pizza",
+        ),
+        questions=(
+            "Where can I eat on the Thapar campus?",
+            "What are the most popular hangout spots for Thapar students?",
+            "Which outlets are in the Kravings food court?",
+            "What food outlets are in the Cos Complex?",
+            "How late are the hostel night canteens open?",
+            "Which restaurants are near the Thapar campus?",
+        ),
+    ),
+    Topic(
+        key="patiala",
+        title="Around Patiala",
+        blurb="Places to visit, markets and getting around",
+        keywords=(
+            "visit",
+            "tourist",
+            "sightseeing",
+            "qila",
+            "fort",
+            "palace",
+            "mubarak",
+            "baradari",
+            "moti bagh",
+            "market",
+            "bazaar",
+            "shopping",
+            "jutti",
+            "railway",
+            "bus stand",
+            "how far",
+        ),
+        questions=(
+            "Who built Qila Mubarak and when?",
+            "Where can I buy Patiala juttis?",
+            "How far is the Patiala railway station from Thapar?",
+        ),
+    ),
+    Topic(
+        key="safety",
+        title="Safety and help",
+        blurb="Emergency numbers, anti-ragging and counselling",
+        keywords=(
+            "emergency",
+            "helpline",
+            "ragging",
+            "anti-ragging",
+            "safety",
+            "harassment",
+            "police",
+            "ambulance",
+            "firearm",
+            "weapon",
+            "counsel",
+            "mental health",
+            "grievance",
+        ),
+        questions=(
+            "What number should I call in an emergency in India?",
+            "How do I contact the anti-ragging cell at Thapar?",
+            "What is the national anti-ragging helpline number?",
+            "Are students allowed to keep firearms on campus?",
+        ),
+    ),
 ]
 
 TOPICS_BY_KEY: Dict[str, Topic] = {t.key: t for t in TOPICS}
+
+# Who is asking decides which six topic cards lead; the rest sit under
+# "More topics".  Every audience sees every topic, only the order changes.
+AUDIENCES: Dict[str, Tuple[str, ...]] = {
+    "I'm applying": (
+        "admissions",
+        "fees",
+        "academics",
+        "campus",
+        "placements",
+        "life",
+        "patiala",
+        "food",
+        "safety",
+    ),
+    "I study here": (
+        "food",
+        "campus",
+        "safety",
+        "patiala",
+        "academics",
+        "life",
+        "fees",
+        "placements",
+        "admissions",
+    ),
+    "I'm a parent": (
+        "fees",
+        "campus",
+        "safety",
+        "placements",
+        "admissions",
+        "academics",
+        "life",
+        "food",
+        "patiala",
+    ),
+}
+LEAD_CARDS = 6
+
+
+def topics_for(audience: str) -> Tuple[List[Topic], List[Topic]]:
+    """(the cards that lead, the rest) for an audience; unknown audiences get TOPICS order."""
+    order = AUDIENCES.get(audience)
+    ordered = [TOPICS_BY_KEY[k] for k in order] if order else list(TOPICS)
+    return ordered[:LEAD_CARDS], ordered[LEAD_CARDS:]
+
+
+# Questions behind the map's "Ask CollegeBot" buttons, per map view.  Held to
+# the same rule as TOPICS: each one passed the committed evaluation.
+MAP_QUESTIONS: Dict[str, Tuple[str, ...]] = {
+    "Campus": (
+        "What food outlets are in the Cos Complex?",
+        "What are the most popular hangout spots for Thapar students?",
+    ),
+    "Food map": (
+        "Which outlets are in the Kravings food court?",
+        "Which restaurants are near the Thapar campus?",
+    ),
+    "Around Patiala": (
+        "Who built Qila Mubarak and when?",
+        "Where can I buy Patiala juttis?",
+    ),
+}
 
 
 def _norm(text: str) -> str:
@@ -347,6 +495,9 @@ DOC_TITLES: Dict[str, str] = {
     "thapar_placements.txt": "Placements guide",
     "thapar_research_and_innovation.txt": "Research and innovation",
     "thapar_student_life_and_contact.txt": "Student life and contacts",
+    "thapar_campus_map_and_food.txt": "Campus map, food and hangouts",
+    "patiala_places_markets_and_locality.txt": "Patiala places, markets and locality",
+    "thapar_safety_and_emergency_help.txt": "Safety and emergency help",
 }
 
 
@@ -414,6 +565,117 @@ def knowledge_base_summary(manifest: Dict) -> Dict:
 
 
 # ------------------------------------------------------------------
+# Conversation memory
+# ------------------------------------------------------------------
+# Turns the model never answered.  A blocked injection attempt must not reach
+# the next prompt through CONVERSATION HISTORY, so the user message that
+# triggered it is dropped together with the reply.
+_UNANSWERED = ("error", "blocked", "support")
+
+
+def history_for_model(messages: List[Dict]) -> List[Dict]:
+    """The conversation as the model should see it: answered turns only."""
+    out: List[Dict] = []
+    for msg in messages:
+        if msg.get("role") != "user" and msg.get("kind") in _UNANSWERED:
+            if out and out[-1].get("role") == "user":
+                out.pop()
+            continue
+        out.append(msg)
+    return out
+
+
+# ------------------------------------------------------------------
+# Map
+# ------------------------------------------------------------------
+# Each view shows at most three groups: on a map every pair of colours is on
+# screen together, and three is the most a categorical palette can keep apart
+# for colour-blind viewers (validated against the dark basemap).  Colours
+# follow the group's slot within its view.
+MAP_COLORS = ([57, 135, 229], [217, 89, 38], [25, 158, 112])  # #3987e5 #d95926 #199e70
+
+MAP_VIEWS: Dict[str, Dict] = {
+    "Campus": {
+        "groups": {
+            "Academic": ("Academic",),
+            "Hostels": ("Hostels",),
+            "Facilities, sports and hangouts": ("Facilities and hangouts", "Sports"),
+        },
+        "zoom": 15.4,
+        "center": "campus",
+        "labels": False,
+    },
+    "Food map": {
+        "groups": {
+            "Food on campus": ("Food on campus",),
+            "Food near campus": ("Food near campus",),
+        },
+        "zoom": 14.2,
+        "center": "food",
+        "labels": False,
+    },
+    "Around Patiala": {
+        "groups": {
+            "Places to visit": ("Places to visit",),
+            "Transport and hospital": ("Transport and hospital",),
+            "Thapar campus": ("__campus__",),
+        },
+        "zoom": 11.7,
+        "center": "city",
+        "labels": True,
+    },
+}
+
+
+def load_places(path: str) -> Dict:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {"places": []}
+
+
+def map_rows(data: Dict, view: str) -> List[Dict]:
+    """Places for one map view, each tagged with its legend group and colour."""
+    spec = MAP_VIEWS[view]
+    rows: List[Dict] = []
+    for slot, (group, categories) in enumerate(spec["groups"].items()):
+        color = MAP_COLORS[slot]
+        if categories == ("__campus__",):
+            c = data.get("campus_center") or {}
+            if c:
+                rows.append(
+                    {
+                        "name": "Thapar Institute (TIET)",
+                        "category": "Campus",
+                        "group": group,
+                        "lat": c["lat"],
+                        "lon": c["lon"],
+                        "km_from_campus": 0.0,
+                        "note": "Bhadson Road, Patiala.",
+                        "color": color,
+                    }
+                )
+            continue
+        for p in data.get("places", []):
+            if p["category"] in categories:
+                rows.append({**p, "group": group, "color": color})
+    return rows
+
+
+def map_center(rows: List[Dict], data: Dict, view: str) -> Tuple[float, float]:
+    """Where to centre a view: the campus for the campus map, the points' midpoint otherwise."""
+    c = data.get("campus_center") or {}
+    if MAP_VIEWS[view]["center"] == "campus" and c:
+        return c["lat"], c["lon"]
+    if not rows:
+        return c.get("lat", 30.3545), c.get("lon", 76.3662)
+    lats = [r["lat"] for r in rows]
+    lons = [r["lon"] for r in rows]
+    return (min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2
+
+
+# ------------------------------------------------------------------
 # Export
 # ------------------------------------------------------------------
 def conversation_markdown(messages: List[Dict], when: _dt.datetime | None = None) -> str:
@@ -433,6 +695,12 @@ def conversation_markdown(messages: List[Dict], when: _dt.datetime | None = None
         kind = msg.get("kind")
         if kind == "error":
             lines += [f"**CollegeBot:** _(error: {msg.get('label', 'error')})_", ""]
+            continue
+        if kind == "blocked":
+            lines += [
+                f"**CollegeBot:** _(blocked by the safety filter)_ {msg.get('content', '')}",
+                "",
+            ]
             continue
         prefix = "_Not in the knowledge base._ " if kind == "refusal" else ""
         lines += [f"**CollegeBot:** {prefix}{msg.get('content', '')}", ""]
