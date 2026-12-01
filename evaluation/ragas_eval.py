@@ -77,6 +77,10 @@ JUDGE_MODEL = os.getenv("JUDGE_MODEL", "openai/gpt-oss-120b")
 # ------------------------------------------------------------------
 # Collection
 # ------------------------------------------------------------------
+class DailyLimitReached(RuntimeError):
+    """The provider's daily quota ran out mid-run; the run is void."""
+
+
 def collect(store, llm, items: list) -> list:
     records = []
     n = len(items)
@@ -90,6 +94,10 @@ def collect(store, llm, items: list) -> list:
             answer, docs = rag.answer(llm, q, store)
             err = None
         except Exception as exc:  # noqa: BLE001
+            if rag.is_daily_limit(exc):
+                # Every remaining question would fail the same way, and a run
+                # full of 429s must never replace real results.
+                raise DailyLimitReached(str(exc)) from exc
             print(f"          ERROR: {exc}")
             answer, docs, err = "", [], str(exc)
 
@@ -318,8 +326,8 @@ def report(grounding: dict, ragas: dict, domains: pd.DataFrame) -> bool:
     return all_pass
 
 
-def save(records: list, grounding: dict, ragas: dict) -> None:
-    out_dir = PROJECT_ROOT / "evaluation"
+def save(records: list, grounding: dict, ragas: dict, out: Path | None = None) -> None:
+    out = out or PROJECT_ROOT / "evaluation" / "eval_results.json"
     payload = {
         "corpus": os.getenv("FAISS_PATH", "./faiss_store"),
         "retrieval": {
@@ -338,14 +346,10 @@ def save(records: list, grounding: dict, ragas: dict) -> None:
         "targets": TARGETS,
         "results": [{k: v for k, v in r.items() if k != "contexts"} for r in records],
     }
-    (out_dir / "eval_results.json").write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
-    pd.DataFrame(records).drop(columns=["contexts"]).to_csv(
-        out_dir / "eval_results.csv", index=False
-    )
-    print(f"  Saved: {out_dir / 'eval_results.json'}")
-    print(f"         {out_dir / 'eval_results.csv'}")
+    out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    pd.DataFrame(records).drop(columns=["contexts"]).to_csv(out.with_suffix(".csv"), index=False)
+    print(f"  Saved: {out}")
+    print(f"         {out.with_suffix('.csv')}")
 
 
 # ------------------------------------------------------------------
@@ -355,6 +359,17 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=0, help="Only the first N items.")
     parser.add_argument("--multi-turn", action="store_true", help="Follow-up scenarios.")
     parser.add_argument("--faiss", default=None, help="Override FAISS store path.")
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="Results file (default evaluation/eval_results.json). Use a separate file "
+        "when evaluating a non-default model, e.g. GROQ_MODEL=openai/gpt-oss-20b.",
+    )
+    parser.add_argument(
+        "--allow-errors",
+        action="store_true",
+        help="Save results even if some questions errored (normally refused).",
+    )
     args = parser.parse_args()
 
     rag.configure_logging()
@@ -370,7 +385,13 @@ def main() -> int:
     llm = get_llm(GROQ_CHOICE, temperature=0.0, streaming=False)
 
     items = GOLD[: args.limit] if args.limit else GOLD
-    records = collect(store, llm, items)
+    try:
+        records = collect(store, llm, items)
+    except DailyLimitReached as exc:
+        print(f"\n  STOPPED: the daily token limit for {GROQ_CHOICE} is spent.")
+        print(f"  {exc}")
+        print("  Nothing was saved. Run again once the quota has refilled.")
+        return 3
 
     grounding = grounding_scores(records)
     ragas = compute_ragas(records) if args.ragas else {}
@@ -380,7 +401,14 @@ def main() -> int:
         print(f"\n  Multi-turn: {sum(1 for m in mt if m['passed'])}/{len(mt)} scenarios passed")
 
     ok = report(grounding, ragas, per_domain(records))
-    save(records, grounding, ragas)
+    errored = [r["question"] for r in records if r.get("error")]
+    if errored and not args.allow_errors:
+        print(f"\n  {len(errored)} question(s) errored, so these results were NOT saved:")
+        for q in errored:
+            print(f"    - {q}")
+        print("  Fix the cause and re-run, or pass --allow-errors to save anyway.")
+        return 4
+    save(records, grounding, ragas, Path(args.out) if args.out else None)
     return 0 if ok else 1
 
 
