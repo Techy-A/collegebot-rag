@@ -315,7 +315,7 @@ def render_sources(cards: list) -> None:
             st.markdown(
                 f'<div class="cb-cite-file"><span class="cb-cite-n">{c["n"]}</span> '
                 f'{html.escape(c["file"])}<span class="cb-cite-page">{page}{year}</span></div>'
-                f'<div class="cb-snippet">{html.escape(c["snippet"])}</div>',
+                f'<div class="cb-snippet">{ui.snippet_html(c["snippet"])}</div>',
                 unsafe_allow_html=True,
             )
 

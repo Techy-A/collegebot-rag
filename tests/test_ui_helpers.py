@@ -149,6 +149,17 @@ def test_group_sources_handles_empty_input():
     assert ui.group_sources(None) == []
 
 
+def test_snippet_html_is_escaped_and_single_line():
+    raw = "FEES\n\n# Not a heading\n* not a bullet\n\n\n\n<script>alert(1)</script>"
+    out = ui.snippet_html(raw)
+    # No raw newline survives, so the passage cannot break out of its HTML box.
+    assert "\n" not in out
+    assert "<script>" not in out and "&lt;script&gt;" in out
+    assert out.startswith("FEES<br><br># Not a heading<br>* not a bullet<br><br>&lt;")
+    assert ui.snippet_html("") == ""
+    assert ui.snippet_html(None) == ""
+
+
 def test_pages_label():
     assert ui.pages_label([]) == ""
     assert ui.pages_label([4]) == "p. 4"

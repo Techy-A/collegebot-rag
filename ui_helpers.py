@@ -27,6 +27,7 @@ What lives here:
 from __future__ import annotations
 
 import datetime as _dt
+import html
 import json
 import os
 import re
@@ -299,6 +300,20 @@ def pages_label(pages: List[int], limit: int = 3) -> str:
     shown = ", ".join(str(p) for p in pages[:limit])
     extra = f" +{len(pages) - limit}" if len(pages) > limit else ""
     return f"{'p.' if len(pages) == 1 else 'pp.'} {shown}{extra}"
+
+
+def snippet_html(text: str) -> str:
+    """
+    A retrieved passage as safe, single-line HTML for st.markdown.
+
+    Escaped so document text cannot inject markup.  Newlines become <br>
+    because a blank line ends an HTML block in Markdown: everything after it
+    would leave the styled box and be re-read as Markdown, so a PDF line
+    starting with "#" or "*" would turn into a heading or a bullet.
+    """
+    escaped = html.escape((text or "").strip())
+    escaped = re.sub(r"\n{3,}", "\n\n", escaped.replace("\r\n", "\n"))
+    return escaped.replace("\n", "<br>")
 
 
 # ------------------------------------------------------------------
