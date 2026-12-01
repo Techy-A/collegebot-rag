@@ -540,8 +540,9 @@ def render_map_view() -> None:
     df = pd.DataFrame(rows)
     df["note"] = df["note"].fillna("").replace("", "-")
 
-    # Plotly's mapbox traces render free CARTO basemap tiles without a token,
-    # which Streamlit 1.35's pydeck element cannot.  One trace per legend
+    # Plotly's mapbox traces accept a full style, so the basemap can be
+    # OpenStreetMap's key-free tiles (ui.MAP_STYLE); Streamlit 1.35's pydeck
+    # element only supports Mapbox basemaps, which need a token.  One trace per legend
     # group, in slot order, so a group keeps its colour and the legend can
     # toggle it.
     fig = go.Figure()
@@ -581,7 +582,7 @@ def render_map_view() -> None:
         )
     fig.update_layout(
         mapbox={
-            "style": "carto-darkmatter",
+            "style": ui.MAP_STYLE,
             "center": {"lat": lat, "lon": lon},
             "zoom": spec["zoom"],
         },
@@ -617,7 +618,7 @@ def render_map_view() -> None:
     )
     st.markdown(
         '<div class="cb-map-credit">Hover a pin for details; click a legend entry to hide '
-        f"that group. {html.escape(data.get('attribution', ''))} Basemap (c) CARTO. "
+        f"that group. {html.escape(data.get('attribution', ''))} Map tiles (c) OpenStreetMap contributors. "
         "Distances are straight-line.</div>",
         unsafe_allow_html=True,
     )

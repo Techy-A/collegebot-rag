@@ -610,7 +610,7 @@ MAP_VIEWS: Dict[str, Dict] = {
             "Food on campus": ("Food on campus",),
             "Food near campus": ("Food near campus",),
         },
-        "zoom": 14.2,
+        "zoom": 13.9,
         "center": "food",
         "labels": False,
     },
@@ -624,6 +624,45 @@ MAP_VIEWS: Dict[str, Dict] = {
         "center": "city",
         "labels": True,
     },
+}
+
+
+# The basemap.  CARTO's free tiles now carry an "API KEY REQUIRED" watermark,
+# so the map draws OpenStreetMap's own raster tiles (no key; attribution
+# required) and darkens them with the renderer's raster controls: brightness
+# min/max swapped inverts the light tile, and the 180-degree hue rotation
+# applied first cancels the hue flip.  Saturation is cut hard so the base map
+# recedes and only the pins carry colour; OSM's red hospital icons would
+# otherwise read as pins.  Values were chosen by rendering this exact
+# transform on campus tiles.
+MAP_STYLE: Dict = {
+    "version": 8,
+    # Needed for the place-name labels drawn on the Around Patiala view.
+    "glyphs": "https://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
+    "sources": {
+        "osm": {
+            "type": "raster",
+            "tiles": ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+            "tileSize": 256,
+            "maxzoom": 19,
+            "attribution": "(c) OpenStreetMap contributors",
+        }
+    },
+    "layers": [
+        {"id": "background", "type": "background", "paint": {"background-color": "#0e0e0e"}},
+        {
+            "id": "osm",
+            "type": "raster",
+            "source": "osm",
+            "paint": {
+                "raster-hue-rotate": 180,
+                "raster-saturation": -0.8,
+                "raster-contrast": 0.1,
+                "raster-brightness-min": 0.86,
+                "raster-brightness-max": 0.1,
+            },
+        },
+    ],
 }
 
 

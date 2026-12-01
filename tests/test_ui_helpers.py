@@ -140,6 +140,18 @@ def test_map_colour_follows_the_group_slot():
     assert on == {tuple(ui.MAP_COLORS[0])} and near == {tuple(ui.MAP_COLORS[1])}
 
 
+def test_map_style_needs_no_api_key():
+    # CARTO and Mapbox basemaps now need keys; a keyless deployment shows
+    # watermarks or nothing.  The style must only use key-free sources.
+    text = json.dumps(ui.MAP_STYLE).lower()
+    for needs_key in ("cartocdn", "carto.com", "mapbox://", "api.mapbox.com", "stadiamaps"):
+        assert needs_key not in text, needs_key
+    tiles = ui.MAP_STYLE["sources"]["osm"]["tiles"]
+    assert tiles == ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"]
+    assert "OpenStreetMap" in ui.MAP_STYLE["sources"]["osm"]["attribution"]
+    assert ui.MAP_STYLE["glyphs"].startswith("https://")  # labels need glyphs
+
+
 def test_map_questions_exist_for_every_view():
     assert set(ui.MAP_QUESTIONS) == set(ui.MAP_VIEWS)
 

@@ -50,6 +50,7 @@ httpx==0.27.2
 pydantic==2.7.4
 pandas==2.2.2
 
-# Campus and city map: Plotly's mapbox traces draw free CARTO basemap tiles
-# without a token (Streamlit 1.35's pydeck element needs a Mapbox token).
+# Campus and city map: Plotly's mapbox traces take a custom style, so the
+# basemap can be OpenStreetMap's key-free tiles (pydeck in Streamlit 1.35 needs
+# a Mapbox token, and CARTO's free tiles now require an API key).
 plotly==5.22.0
